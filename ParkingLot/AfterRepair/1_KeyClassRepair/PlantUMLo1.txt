@@ -1,0 +1,171 @@
+@startuml
+class User {
+  - username: string
+  - password: string
+  - name: string
+  - email: string
+  - phone: string
+
+  + login()
+  + logout()
+}
+
+class Customer {
+  + makeReservation()
+  + searchMovies()
+  + selectSeats()
+  + makePayment()
+}
+
+User <|-- Customer
+
+class Movie {
+  - title: string
+  - language: string
+  - genre: string
+  - releaseDate: Date
+  - duration: int
+
+  + getShowings()
+}
+
+class Cinema {
+  - name: string
+  - address: string
+
+  + getCinemaHalls()
+}
+
+class City {
+  - name: string
+  - state: string
+  - zipCode: string
+}
+
+City "1" -- "0..*" Cinema : contains >
+Cinema "1" -- "1" City : located in >
+
+class CinemaHall {
+  - name: string
+  - totalSeats: int
+
+  + getSeatingArrangement()
+}
+
+Cinema "1" -- "0..*" CinemaHall : contains >
+CinemaHall "1" -- "1" Cinema : part of >
+
+class Seat {
+  - seatNumber: string
+  - seatType: SeatType
+
+  + isAvailable()
+}
+
+CinemaHall "1" -- "1..*" Seat : has >
+
+enum SeatType {
+  REGULAR
+  VIP
+  ACCESSIBLE
+}
+
+class Screening {
+  - screeningID: string
+  - startTime: DateTime
+  - endTime: DateTime
+
+  + getAvailableSeats()
+}
+
+Screening "1" *-- "1" Movie : shows >
+Screening "1" *-- "1" CinemaHall : in >
+
+Movie "1" -- "0..*" Screening : has >
+
+class Booking {
+  - bookingNumber: string
+  - totalAmount: double
+
+  + cancel()
+}
+
+Customer "1" -- "0..*" Booking : makes >
+Booking "1" -- "1" Customer : for >
+
+Booking "1" *-- "1" Screening : for >
+Booking "1" *-- "1" Payment : includes >
+Booking "1" *-- "0..1" Coupon : uses >
+Booking "1" *-- "1..*" SeatReservation : includes >
+
+class SeatReservation {
+  - status: SeatReservationStatus
+
+  + reserveSeat()
+}
+
+SeatReservation "1" -- "1" Seat : for >
+SeatReservation "1" -- "1" Booking : part of >
+
+enum SeatReservationStatus {
+  RESERVED
+  PENDING
+  CANCELLED
+}
+
+abstract class Payment {
+  - amount: double
+  - paymentDate: DateTime
+  - status: PaymentStatus
+
+  + makePayment()
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+class CreditCard {
+  - cardNumber: string
+  - cardHolderName: string
+  - expiryDate: Date
+
+  + validateCard()
+}
+
+class Cash {
+  + collectCash()
+}
+
+Payment <|-- CreditCard
+Payment <|-- Cash
+
+class Coupon {
+  - code: string
+  - discountAmount: double
+  - validFrom: Date
+  - validTo: Date
+
+  + isValid()
+}
+
+class Notification {
+  - notificationID: string
+  - message: string
+  - notificationType: NotificationType
+
+  + sendNotification()
+}
+
+enum NotificationType {
+  NEW_MOVIE
+  RESERVATION
+  CANCELLATION
+}
+
+Booking "1" -- "0..*" Notification : generates >
+Movie "1" -- "0..*" Notification : generates >
+Notification "1" -- "1" User : to >
+@enduml

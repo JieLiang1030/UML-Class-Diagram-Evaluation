@@ -1,0 +1,134 @@
+@startuml
+class ParkingLot {
+    - floors: List<ParkingFloor>
+    - entryPoints: List<EntryPoint>
+    - exitPoints: List<ExitPoint>
+    - capacity: int
+    + parkVehicle(vehicle: Vehicle): boolean
+    + generateTicket(vehicle: Vehicle): Ticket
+    + displayMessage(message: String): void
+}
+
+class ParkingFloor {
+    - floorNumber: int
+    - spots: List<ParkingSpot>
+    - displayBoard: DisplayBoard
+    + showAvailableSpots(): void
+}
+
+class ParkingSpot {
+    - spotType: SpotType
+    - isAvailable: boolean
+    - isElectricSpot: boolean
+    + reserveSpot(): boolean
+    + releaseSpot(): void
+}
+
+class Vehicle {
+    - vehicleType: VehicleType
+    - licensePlate: String
+}
+
+class Ticket {
+    - ticketId: String
+    - entryTime: DateTime
+    - exitTime: DateTime
+    - parkingFee: double
+    + calculateParkingFee(): double
+}
+
+class Payment {
+    - paymentAmount: double
+    - paymentMethod: PaymentMethod
+    + processPayment(): boolean
+}
+
+class Customer {
+    - name: String
+    - ticket: Ticket
+    - vehicle: Vehicle
+    + payTicket(payment: Payment): boolean
+    + collectTicket(entryPoint: EntryPoint): Ticket
+    + exitAndPay(exitPoint: ExitPoint, payment: Payment): void
+}
+
+class PaymentMethod {
+    <<interface>>
+    + process(): boolean
+}
+
+class CashPayment {
+    - amount: double
+    + process(): boolean
+}
+
+class CreditCardPayment {
+    - cardNumber: String
+    - cardType: String
+    + process(): boolean
+}
+
+class InfoPortal {
+    - floorNumber: int
+    + displayAvailableSpots(): void
+    + payTicket(payment: Payment): boolean
+}
+
+class DisplayBoard {
+    - boardType: BoardType
+    + showAvailableSpots(): void
+}
+
+enum SpotType {
+    Compact
+    Large
+    Handicapped
+    Motorcycle
+    Electric
+}
+
+enum VehicleType {
+    Car
+    Truck
+    Van
+    Motorcycle
+}
+
+enum BoardType {
+    GroundFloor
+    FloorDisplay
+}
+
+enum PaymentMethod {
+    Cash
+    CreditCard
+}
+
+class EntryPoint {
+    - entranceId: String
+    + collectTicket(vehicle: Vehicle): Ticket
+}
+
+class ExitPoint {
+    - exitId: String
+    + processPayment(payment: Payment): void
+}
+
+ParkingLot "1" *-- "*" ParkingFloor
+ParkingFloor "1" *-- "*" ParkingSpot
+ParkingSpot "1" *-- "1" Vehicle
+ParkingLot "1" *-- "*" EntryPoint
+ParkingLot "1" *-- "*" ExitPoint
+ParkingLot "1" *-- "*" DisplayBoard
+ParkingLot "1" *-- "*" InfoPortal
+Customer "1" *-- "1" Ticket
+Ticket "1" *-- "1" Payment
+PaymentMethod <|..|> CashPayment
+PaymentMethod <|..|> CreditCardPayment
+Payment "1" *-- "1" PaymentMethod
+EntryPoint "1" *-- "*" Ticket
+ExitPoint "1" *-- "*" Payment
+InfoPortal "1" *-- "*" Ticket
+Customer "1" *-- "*" EntryPoint
+Customer "1" *-- "*" ExitPoint
+@enduml

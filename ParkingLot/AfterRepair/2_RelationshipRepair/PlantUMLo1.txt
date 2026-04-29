@@ -1,0 +1,211 @@
+@startuml
+class ParkingLot {
+  - name: String
+  - address: String
+  - parkingFloors: Map<String, ParkingFloor>
+  - entrancePanels: List<EntrancePanel>
+  - exitPanels: List<ExitPanel>
+  - maxCapacity: int
+  - numVehiclesParked: int
+  --
+  + getNewParkingTicket(vehicle: Vehicle): ParkingTicket
+  + isFull(): boolean
+  + addParkingFloor(floor: ParkingFloor): void
+  + addEntrancePanel(panel: EntrancePanel): void
+  + addExitPanel(panel: ExitPanel): void
+}
+
+class ParkingFloor {
+  - floorNumber: String
+  - parkingSpots: Map<String, ParkingSpot>
+  - displayBoard: ParkingDisplayBoard
+  - infoPortal: CustomerInfoPortal
+  --
+  + addParkingSpot(spot: ParkingSpot): void
+  + assignVehicleToSpot(vehicle: Vehicle, spot: ParkingSpot): boolean
+  + freeSpot(spot: ParkingSpot): boolean
+}
+
+class ParkingSpot {
+  - number: String
+  - type: ParkingSpotType
+  - isFree: boolean
+  - vehicle: Vehicle
+  --
+  + assignVehicle(vehicle: Vehicle): void
+  + removeVehicle(): void
+}
+
+class ElectricSpot {
+  - chargingPanel: ElectricPanel
+}
+
+ParkingSpot <|-- ElectricSpot
+ParkingSpot <|-- HandicappedSpot
+ParkingSpot <|-- CompactSpot
+ParkingSpot <|-- LargeSpot
+ParkingSpot <|-- MotorcycleSpot
+
+class HandicappedSpot
+class CompactSpot
+class LargeSpot
+class MotorcycleSpot
+
+enum ParkingSpotType {
+  Compact
+  Large
+  Handicapped
+  Motorcycle
+  Electric
+}
+
+class Vehicle {
+  - licenseNumber: String
+  - type: VehicleType
+  - parkingTicket: ParkingTicket
+  --
+  + assignTicket(ticket: ParkingTicket): void
+}
+
+class ElectricCar {
+  - batteryCapacity: double
+}
+
+Vehicle <|-- Car
+Vehicle <|-- Truck
+Vehicle <|-- Motorcycle
+Vehicle <|-- Van
+Vehicle <|-- ElectricCar
+
+class Car
+class Truck
+class Motorcycle
+class Van
+
+enum VehicleType {
+  Car
+  Truck
+  ElectricCar
+  Van
+  Motorcycle
+}
+
+class ParkingTicket {
+  - ticketNumber: String
+  - issuedAt: DateTime
+  - paidAt: DateTime
+  - amount: double
+  - status: TicketStatus
+  -- 
+  + calculateDuration(): double
+  + calculateTotalAmount(rate: ParkingRate): double
+}
+
+enum TicketStatus {
+  Active
+  Paid
+  Lost
+}
+
+class EntrancePanel {
+  - id: String
+  - location: String
+  --
+  + printTicket(vehicle: Vehicle): ParkingTicket
+}
+
+class ExitPanel {
+  - id: String
+  - location: String
+  --
+  + scanTicket(ticket: ParkingTicket): void
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+}
+
+class Payment {
+  - amount: double
+  - paymentDate: DateTime
+  - transactionId: String
+  --
+  + initiatePayment(): boolean
+}
+
+Payment <|-- CashPayment
+Payment <|-- CreditCardPayment
+
+class CashPayment
+
+class CreditCardPayment {
+  - cardNumber: String
+  - cardExpDate: Date
+  - cardHolderName: String
+}
+
+class ParkingAttendant {
+  - name: String
+  - id: String
+  --
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+}
+
+class CustomerInfoPortal {
+  - id: String
+  - location: String
+  --
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+  + scanTicket(ticket: ParkingTicket): void
+}
+
+class ElectricPanel {
+  - id: String
+  --
+  + connectVehicle(vehicle: Vehicle): void
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+}
+
+class ParkingDisplayBoard {
+  - id: String
+  - freeSpots: Map<ParkingSpotType, Integer>
+  --
+  + showAvailableSpots(): void
+}
+
+class ParkingRate {
+  - baseRate: double
+  - hourlyRates: Map<Integer, Double>
+  --
+  + calculateParkingFee(duration: double): double
+}
+
+' 类之间的关联关系
+ParkingLot *-- ParkingFloor
+ParkingLot *-- EntrancePanel
+ParkingLot *-- ExitPanel
+
+ParkingFloor *-- ParkingSpot
+ParkingFloor *-- ParkingDisplayBoard
+ParkingFloor *-- CustomerInfoPortal
+
+ParkingSpot "1" o-- "0..1" Vehicle
+
+EntrancePanel ..> ParkingTicket : 产生
+
+ExitPanel ..> ParkingTicket : 使用
+
+Vehicle "1" -- "1" ParkingTicket
+
+ParkingTicket *-- Payment
+
+ElectricSpot *-- ElectricPanel
+
+ElectricCar --|> Car
+
+ParkingAttendant ..> Payment : 处理
+
+CustomerInfoPortal ..> Payment : 处理
+
+ElectricPanel ..> Payment : 处理
+
+ParkingDisplayBoard ..> ParkingSpot : 显示
+
+@enduml

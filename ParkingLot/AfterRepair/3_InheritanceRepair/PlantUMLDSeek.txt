@@ -1,0 +1,139 @@
+@startuml
+
+' 核心组件
+class ParkingLot {
+  - List<ParkingFloor> floors
+  - int maxCapacity
+  - int currentCapacity
+  + checkAvailability(): boolean
+  + updateDisplayBoards()
+}
+
+class ParkingFloor {
+  - int floorNumber
+  - List<ParkingSpot> spots
+  - DisplayBoard displayBoard
+  + getAvailableSpots(SpotType): List<ParkingSpot>
+}
+
+class EntryPanel {
+  + issueTicket(vehicle: Vehicle): ParkingTicket
+  + showFullMessage()
+}
+
+class ExitPanel {
+  - PaymentProcessor paymentProcessor
+  + processPayment(ticket: ParkingTicket)
+}
+
+class InfoPortal {
+  - PaymentProcessor paymentProcessor
+  + processPayment(ticket: ParkingTicket)
+}
+
+' 支付系统
+interface PaymentStrategy {
+  + processPayment(amount: double): boolean
+}
+
+class CashStrategy implements PaymentStrategy
+class CreditCardStrategy implements PaymentStrategy
+class MobilePayStrategy implements PaymentStrategy
+
+class PaymentProcessor {
+  - PaymentStrategy strategy
+  + setStrategy(PaymentStrategy)
+  + executePayment(ticket: ParkingTicket): boolean
+}
+
+' 车位体系
+enum SpotType {
+  COMPACT
+  LARGE
+  HANDICAPPED
+  MOTORCYCLE
+  ELECTRIC
+}
+
+interface IChargeable {
+  + chargeVehicle(vehicle: ElectricVehicle)
+}
+
+class ParkingSpot {
+  - SpotType type
+  - boolean isOccupied
+  - List<VehicleType> allowedVehicles
+  + assignVehicle(vehicle: Vehicle): boolean
+}
+
+class ElectricSpot implements IChargeable {
+  - ChargingStation charger
+  + chargeVehicle(vehicle: ElectricVehicle)
+}
+
+class ChargingStation {
+  - double powerOutput
+  + connectToVehicle(vehicle: ElectricVehicle)
+}
+
+' 车辆体系
+enum VehicleType {
+  CAR
+  TRUCK
+  VAN
+  MOTORCYCLE
+  ELECTRIC_CAR
+}
+
+abstract class Vehicle {
+  - VehicleType type
+  - String licensePlate
+}
+
+class ElectricVehicle extends Vehicle {
+  - Battery battery
+  + getBatteryCapacity(): double
+}
+
+' 费用计算
+interface FeeCalculationStrategy {
+  + calculateFee(entryTime: DateTime, exitTime: DateTime): double
+}
+
+class HourlyFeeStrategy implements FeeCalculationStrategy {
+  + calculateFee(entryTime: DateTime, exitTime: DateTime): double
+}
+
+class ParkingTicket {
+  - DateTime entryTime
+  - DateTime exitTime
+  - FeeCalculationStrategy feeStrategy
+  + calculateFee(): double
+}
+
+' 显示系统
+class DisplayBoard {
+  - Map<SpotType, Integer> availableSpots
+  + updateDisplay(floor: ParkingFloor)
+}
+
+' 关联关系
+ParkingLot "1" *-- "1..5" ParkingFloor : contains
+ParkingFloor "1" *-- "1" DisplayBoard : has
+ParkingFloor "1" *-- "50..200" ParkingSpot : contains
+ParkingLot "1" -- "2..*" EntryPanel : entry points
+ParkingLot "1" -- "2..*" ExitPanel : exit points
+
+Vehicle "1" -- "1" ParkingTicket : receives
+ParkingTicket "1" --> "1" FeeCalculationStrategy : uses
+ParkingTicket "1" --> "1" PaymentProcessor : processed by
+
+ExitPanel o-- PaymentProcessor
+InfoPortal o-- PaymentProcessor
+PaymentProcessor o-- PaymentStrategy
+
+ElectricSpot --> ChargingStation : has
+ElectricVehicle --> ChargingStation : connects to
+
+@enduml
+

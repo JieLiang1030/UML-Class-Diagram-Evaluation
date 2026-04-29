@@ -1,0 +1,203 @@
+@startuml
+
+class ParkingLot {
+  - name: String
+  - address: String
+  - parkingFloors: Map<String, ParkingFloor>
+  - entrancePanels: List<EntrancePanel>
+  - exitPanels: List<ExitPanel>
+  - parkingDisplayBoard: ParkingDisplayBoard
+  - maxCapacity: int
+  - numVehiclesParked: int
+  --
+  + getNewParkingTicket(vehicle: Vehicle): ParkingTicket
+  + isFull(): boolean
+  + addParkingFloor(floor: ParkingFloor): void
+  + addEntrancePanel(panel: EntrancePanel): void
+  + addExitPanel(panel: ExitPanel): void
+}
+
+class ParkingFloor {
+  - floorNumber: String
+  - parkingSpots: Map<String, ParkingSpot>
+  - displayBoard: ParkingDisplayBoard
+  - infoPortal: CustomerInfoPortal
+  --
+  + addParkingSpot(spot: ParkingSpot): void
+  + assignVehicleToSpot(vehicle: Vehicle, spot: ParkingSpot): boolean
+  + freeSpot(spot: ParkingSpot): boolean
+}
+
+class ParkingSpot {
+  - number: String
+  - type: ParkingSpotType
+  - isFree: boolean
+  - vehicle: Vehicle
+  --
+  + assignVehicle(vehicle: Vehicle): void
+  + removeVehicle(): void
+}
+
+class HandicappedSpot
+class CompactSpot
+class LargeSpot
+class MotorcycleSpot
+class ElectricSpot {
+  - chargingPanel: ElectricPanel
+}
+
+ParkingSpot <|-- HandicappedSpot
+ParkingSpot <|-- CompactSpot
+ParkingSpot <|-- LargeSpot
+ParkingSpot <|-- MotorcycleSpot
+ParkingSpot <|-- ElectricSpot
+
+enum ParkingSpotType {
+  Compact
+  Large
+  Handicapped
+  Motorcycle
+  Electric
+}
+
+class Vehicle {
+  - licenseNumber: String
+  - type: VehicleType
+  - parkingTicket: ParkingTicket
+  --
+  + assignTicket(ticket: ParkingTicket): void
+}
+
+class Car
+class Truck
+class Motorcycle
+class Van
+class ElectricCar
+
+Vehicle <|-- Car
+Vehicle <|-- Truck
+Vehicle <|-- Motorcycle
+Vehicle <|-- Van
+Vehicle <|-- ElectricCar
+
+enum VehicleType {
+  Car
+  Truck
+  Electric
+  Van
+  Motorcycle
+}
+
+class ParkingTicket {
+  - ticketNumber: String
+  - issuedAt: DateTime
+  - payedAt: DateTime
+  - amount: double
+  - status: TicketStatus
+  -- 
+  + calculateDuration(): double
+  + calculateTotalAmount(rate: ParkingRate): double
+}
+
+enum TicketStatus {
+  Active
+  Paid
+  Lost
+}
+
+class EntrancePanel {
+  - id: String
+  - location: String
+  --
+  + printTicket(vehicle: Vehicle): ParkingTicket
+}
+
+class ExitPanel {
+  - id: String
+  - location: String
+  --
+  + scanTicket(ticket: ParkingTicket): void
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+}
+
+class Payment {
+  - amount: double
+  - paymentDate: DateTime
+  - transactionId: String
+  --
+  + initiatePayment(): boolean
+}
+
+class CashPayment {
+  --
+}
+
+class CreditCardPayment {
+  - cardNumber: String
+  - cardExpDate: Date
+  - cardHolderName: String
+  --
+}
+
+Payment <|-- CashPayment
+Payment <|-- CreditCardPayment
+
+class ParkingAttendant {
+  - name: String
+  - id: String
+  --
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+}
+
+class CustomerInfoPortal {
+  - id: String
+  - location: String
+  --
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+  + scanTicket(ticket: ParkingTicket): void
+}
+
+class ElectricPanel {
+  - id: String
+  --
+  + connectVehicle(vehicle: Vehicle): void
+  + processPayment(ticket: ParkingTicket, payment: Payment): void
+}
+
+class ParkingDisplayBoard {
+  - id: String
+  - freeSpots: Map<ParkingSpotType, Integer>
+  --
+  + showAvailableSpots(): void
+}
+
+class ParkingRate {
+  - baseRate: double
+  - hourlyRates: Map<Integer, Double>
+  --
+  + calculateParkingFee(duration: double): double
+}
+
+ParkingLot *-- ParkingFloor : has
+ParkingLot o-- EntrancePanel : has
+ParkingLot o-- ExitPanel : has
+ParkingLot o-- ParkingDisplayBoard : has
+
+ParkingFloor *-- ParkingSpot : has
+ParkingFloor o-- ParkingDisplayBoard : has
+ParkingFloor o-- CustomerInfoPortal : has
+
+ParkingSpot o-- Vehicle : assigned
+ElectricSpot o-- ElectricPanel : has
+
+Vehicle *-- ParkingTicket
+
+EntrancePanel ..> ParkingTicket : issues
+ExitPanel ..> ParkingTicket : scans
+ParkingTicket ..> Payment : processedBy
+ParkingTicket ..> ParkingRate : uses
+ParkingAttendant ..> Payment : processes
+CustomerInfoPortal ..> Payment : processes
+ElectricPanel ..> Payment : processes
+
+@enduml

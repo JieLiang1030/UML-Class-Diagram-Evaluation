@@ -1,0 +1,143 @@
+@startuml
+
+' ------------------ ENUMS ------------------
+enum SpotType {
+    Compact
+    Large
+    Handicapped
+    Motorcycle
+    Electric
+}
+
+enum VehicleType {
+    Car
+    Truck
+    Van
+    Motorcycle
+}
+
+enum BoardType {
+    GroundFloor
+    FloorDisplay
+}
+
+' ------------------ INTERFACES ------------------
+interface PaymentMethod {
+    + process(): boolean
+}
+
+' ------------------ CORE CLASSES ------------------
+
+class ParkingLot {
+    - floors: List<ParkingFloor>
+    - entryPoints: List<EntryPoint>
+    - exitPoints: List<ExitPoint>
+    - maxCapacity: int
+    + parkVehicle(vehicle: Vehicle): boolean
+    + generateTicket(vehicle: Vehicle): Ticket
+    + displayMessage(message: String): void
+}
+
+class ParkingFloor {
+    - floorNumber: int
+    - parkingSpots: List<ParkingSpot>
+    - displayBoard: DisplayBoard
+    + showAvailableSpots(): void
+}
+
+class ParkingSpot {
+    - spotType: SpotType
+    - isAvailable: boolean
+    - isElectricSpot: boolean
+    + reserveSpot(): boolean
+    + releaseSpot(): void
+}
+
+class Vehicle {
+    - vehicleType: VehicleType
+    - licensePlate: String
+}
+
+class DisplayBoard {
+    - boardType: BoardType
+    + showAvailableSpots(): void
+}
+
+class Customer {
+    - name: String
+    - ticket: Ticket
+    - vehicle: Vehicle
+    + payTicket(payment: Payment): boolean
+}
+
+class ParkingAttendant {
+    - name: String
+    + assistPayment(payment: Payment): boolean
+}
+
+class Ticket {
+    - ticketId: String
+    - entryTime: DateTime
+    - exitTime: DateTime
+    - parkingFee: double
+    + calculateParkingFee(): double
+}
+
+class Payment {
+    - paymentAmount: double
+    - paymentMethod: PaymentMethod
+    + processPayment(): boolean
+}
+
+class EntryPoint {
+    - entranceId: String
+    + collectTicket(vehicle: Vehicle): Ticket
+}
+
+class ExitPoint {
+    - exitId: String
+    + processPayment(payment: Payment): void
+}
+
+class FeeModel {
+    - firstHourRate: double
+    - secondThirdHourRate: double
+    - remainingHourRate: double
+    + calculateFee(duration: int): double
+}
+
+class CashPayment {
+    - amount: double
+    + process(): boolean
+}
+
+class CreditCardPayment {
+    - cardNumber: String
+    - cardType: String
+    + process(): boolean
+}
+
+' ------------------ RELATIONSHIPS ------------------
+
+ParkingLot "1" o-- "*" ParkingFloor
+ParkingLot "1" o-- "*" EntryPoint
+ParkingLot "1" o-- "*" ExitPoint
+
+ParkingFloor "1" o-- "*" ParkingSpot
+ParkingFloor "1" o-- "1" DisplayBoard
+
+Customer "1" -- "1" Vehicle
+Customer "1" -- "1" Ticket
+Customer "1" --> Payment
+
+ParkingAttendant --> Payment
+
+Payment --> PaymentMethod
+CashPayment ..|> PaymentMethod
+CreditCardPayment ..|> PaymentMethod
+
+ParkingSpot --> SpotType
+Vehicle --> VehicleType
+DisplayBoard --> BoardType
+
+@enduml

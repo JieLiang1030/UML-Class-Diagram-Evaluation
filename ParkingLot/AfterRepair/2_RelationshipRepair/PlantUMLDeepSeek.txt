@@ -1,0 +1,133 @@
+@startuml
+' 重构后的类关系设计
+
+' 基础设施核心层
+class ParkingLot {
+  - maxCapacity: int
+  - currentVehicleCount: int
+  + checkAvailability(): boolean
+}
+
+class ParkingFloor {
+  - floorNumber: int
+  + allocateSpot(vehicle: Vehicle): ParkingSpot
+}
+
+abstract class ParkingSpot {
+  - spotId: String
+  - type: SpotType
+  - isOccupied: boolean
+  + occupy(): void
+  + release(): void
+}
+
+class ElectricSpot {
+  - electricPanel: ElectricPanel
+}
+
+' 交互设备层
+class EntryPanel {
+  + issueTicket(vehicle: Vehicle): ParkingTicket
+}
+
+class ExitPanel {
+  + validateExit(ticket: ParkingTicket): boolean
+}
+
+class ElectricPanel {
+  + chargeVehicle()
+}
+
+class DisplayBoard {
+  + showAvailability(spots: Map<SpotType, Integer>)
+}
+
+' 业务逻辑层
+class ParkingTicket {
+  - ticketNumber: String
+  - entryTime: DateTime
+  - paid: boolean
+  + linkToSpot(spot: ParkingSpot)
+}
+
+class ParkingFeeCalculator {
+  + calculateFee(entryTime: DateTime): double
+}
+
+interface FeeStrategy {
+  + calculateFee(entryTime: DateTime): double
+}
+
+' 支付系统层
+interface PaymentService {
+  + processPayment(ticket: ParkingTicket): boolean
+}
+
+class PaymentProcessor {
+  - feeCalculator: ParkingFeeCalculator
+  + validatePayment(ticket: ParkingTicket): boolean
+}
+
+class Payment {
+  - amount: double
+  - paymentTime: DateTime
+}
+
+class CashPayment
+class CreditCardPayment
+
+' 车辆层
+class Vehicle {
+  - licenseNumber: String
+  - vehicleType: VehicleType
+}
+
+' 枚举类型
+enum VehicleType {
+  CAR
+  TRUCK
+  VAN
+  MOTORCYCLE
+}
+
+enum SpotType {
+  COMPACT
+  LARGE
+  HANDICAPPED
+  MOTORCYCLE
+  ELECTRIC
+}
+
+' 重构后的关系连接
+ParkingLot "1" *-- "1..*" ParkingFloor : contains >
+ParkingLot "1" *-- "1..*" EntryPanel : manages >
+ParkingLot "1" *-- "1..*" ExitPanel : manages >
+ParkingLot "1" o-- "1" DisplayBoard : has >
+
+ParkingFloor "1" *-- "1..*" ParkingSpot : contains >
+ParkingFloor "1" -- "1" DisplayBoard : updates >
+
+EntryPanel "1" ..> ParkingTicket : creates >
+EntryPanel ..> ParkingFloor : requests allocation >
+
+ParkingTicket "1" -- "1" ParkingSpot : links to >
+ParkingTicket "1" ..> ParkingFeeCalculator : uses >
+
+ExitPanel ..> PaymentService : depends on >
+ExitPanel ..> ParkingFeeCalculator : queries >
+
+ElectricSpot "1" o-- "1" ElectricPanel : has >
+ElectricPanel ..> PaymentService : processes >
+
+PaymentProcessor ..|> PaymentService
+PaymentProcessor --> ParkingFeeCalculator : uses >
+PaymentProcessor --> ParkingTicket : validates >
+
+Payment <|-- CashPayment
+Payment <|-- CreditCardPayment
+
+ParkingFeeCalculator ..|> FeeStrategy
+
+Vehicle "1" -- "*" ParkingTicket : has history >
+
+@enduml

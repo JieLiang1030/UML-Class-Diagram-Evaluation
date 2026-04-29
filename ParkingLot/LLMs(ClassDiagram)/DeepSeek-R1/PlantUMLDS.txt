@@ -1,0 +1,123 @@
+@startuml
+' Classes
+class ParkingLot {
+  - maxCapacity: int
+  - currentVehicleCount: int
+  + checkAvailability(): boolean
+}
+
+class ParkingFloor {
+  - floorNumber: int
+}
+
+class EntryPanel {
+  + issueTicket(vehicle: Vehicle): ParkingTicket
+}
+
+class ExitPanel {
+  + processPayment(ticket: ParkingTicket, payment: Payment)
+}
+
+class InfoPortal {
+  + processPayment(ticket: ParkingTicket, payment: Payment)
+}
+
+class ParkingAttendant {
+  + processPayment(ticket: ParkingTicket, payment: Payment)
+}
+
+class ParkingTicket {
+  - ticketNumber: String
+  - entryTime: DateTime
+  - paid: boolean
+  + calculateFee(): double
+}
+
+abstract class Payment {
+  - amount: double
+  - paymentTime: DateTime
+}
+
+class CashPayment {
+}
+
+class CreditCardPayment {
+}
+
+class PaymentProcessor {
+  + validatePayment(ticket: ParkingTicket): boolean
+}
+
+class ParkingFeeCalculator {
+  + calculateFee(entryTime: DateTime): double
+}
+
+class Vehicle {
+  - licenseNumber: String
+  - vehicleType: VehicleType
+}
+
+abstract class ParkingSpot {
+  - spotId: String
+  - type: SpotType
+  - isOccupied: boolean
+}
+
+class ElectricSpot {
+  - electricPanel: ElectricPanel
+}
+
+class ElectricPanel {
+  + chargeVehicle()
+  + processPayment(payment: Payment)
+}
+
+class DisplayBoard {
+  + updateDisplay()
+}
+
+' Enumerations
+enum VehicleType {
+  CAR
+  TRUCK
+  VAN
+  MOTORCYCLE
+}
+
+enum SpotType {
+  COMPACT
+  LARGE
+  HANDICAPPED
+  MOTORCYCLE
+  ELECTRIC
+}
+
+' Relationships
+ParkingLot "1" *-- "1..*" ParkingFloor
+ParkingLot "1" *-- "1..*" EntryPanel
+ParkingLot "1" *-- "1..*" ExitPanel
+ParkingLot "1" -- "1" DisplayBoard : groundFloorBoard
+
+ParkingFloor "1" *-- "1..*" ParkingSpot
+ParkingFloor "1" -- "1" DisplayBoard
+
+EntryPanel "1" -- "1..*" ParkingTicket : issues >
+
+Payment <|-- CashPayment
+Payment <|-- CreditCardPayment
+
+ParkingSpot <|-- ElectricSpot
+
+Vehicle "1" -- "1" ParkingTicket : receives >
+
+ExitPanel ..> PaymentProcessor : uses
+InfoPortal ..> PaymentProcessor : uses
+ParkingAttendant ..> PaymentProcessor : uses
+
+PaymentProcessor ..> ParkingFeeCalculator : uses
+PaymentProcessor ..> ParkingTicket : updates >
+
+ElectricSpot "1" -- "1" ElectricPanel : has >
+ElectricPanel ..> Payment : processes >
+
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+class Entity {
+    + id: int
+}
+
+class City extends Entity {
+    + name: string
+    + getCinemas(): List<Cinema>
+}
+
+class Cinema extends Entity {
+    + name: string
+    + city: City
+    + getHalls(): List<Hall>
+}
+
+class Hall extends Entity {
+    + name: string
+    + cinema: Cinema
+    + getScreenings(): List<Screening>
+}
+
+class Movie extends Entity {
+    + title: string
+    + language: string
+    + genre: string
+    + releaseDate: date
+    + getScreenings(): List<Screening>
+}
+
+class Screening extends Entity {
+    + movie: Movie
+    + hall: Hall
+    + startTime: time
+    + endTime: time
+    + getAvailableSeats(): List<Seat>
+}
+
+class Customer extends Entity {
+    + name: string
+    + email: string
+    + password: string
+    + bookTickets(screening: Screening, seats: List<Seat>): void
+    + addDiscountCoupon(coupon: DiscountCoupon): void
+    + sendNotification(notification: Notification): void
+    + makePayment(payment: Payment): void
+}
+
+class Seat extends Entity {
+    + hall: Hall
+    + row: int
+    + column: int
+    + status: string
+}
+
+class Notification {
+    + type: string
+    + message: string
+}
+
+class Payment {
+    + amount: double
+    + method: string
+}
+
+class DiscountCoupon {
+    + code: string
+    + discount: double
+}
+
+Customer --o Notification
+Customer --o Payment
+Customer --o DiscountCoupon
+
+@enduml

@@ -1,0 +1,152 @@
+@startuml
+
+' 1. 物理实体类
+class ParkingLot {
+  + totalFloors: int
+  + totalCapacity: int
+  + currentVehicles: int
+  + addFloor()
+  + checkFullStatus(): boolean
+}
+
+class Floor {
+  + floorNumber: int
+  + freeSpots: Map<SpotType, int>
+  + updateDisplayBoard()
+}
+
+class ParkingSpot {
+  + spotId: string
+  + type: SpotType
+  + isOccupied: boolean
+  + assignVehicle(vehicle: Vehicle)
+}
+
+class ElectricPanel {
+  + ratePerKwh: double
+  + status: PanelStatus
+  + startCharging(vehicle: Vehicle)
+}
+
+class EntryExitPanel {
+  + panelId: string
+  + location: PanelLocation
+  + generateTicket(vehicle: Vehicle): ParkingTicket
+  + processPayment(ticket: ParkingTicket, paymentMethod: PaymentMethod)
+}
+
+class Vehicle {
+  + licensePlate: string
+  + type: VehicleType
+}
+
+' 2. 角色类
+class Customer {
+  + customerId: string
+  + currentTicket: ParkingTicket
+  + payFee(portal: PaymentPortal)
+}
+
+class ParkingAttendant {
+  + attendantId: string
+  + handleManualPayment(ticket: ParkingTicket)
+}
+
+' 3. 事件类
+class ParkingTicket {
+  + ticketId: string
+  + entryTime: DateTime
+  + exitTime: DateTime
+  + calculateFee(pricingRule: PricingRule): double
+}
+
+class Payment {
+  + paymentId: string
+  + amount: double
+  + method: PaymentMethod
+  + timestamp: DateTime
+}
+
+' 4. 交互类
+class ParkingSession {
+  + startTime: DateTime
+  + endTime: DateTime
+  + closeSession()
+}
+
+class ChargingSession {
+  + energyConsumed: double
+  + calculateChargingFee(): double
+}
+
+' 5. 概念类
+class PricingRule {
+  + timeSlots: Map<int, double>
+  + calculateFee(hours: int): double
+}
+
+class DisplayBoard {
+  + updateSpots(spotType: SpotType, count: int)
+}
+
+class ParkingFee {
+  + baseFee: double
+  + extraCharges: double
+  + calculateTotal(): double
+}
+
+' 枚举类型
+enum SpotType {
+  COMPACT
+  LARGE
+  HANDICAPPED
+  MOTORCYCLE
+  ELECTRIC
+}
+
+enum VehicleType {
+  CAR
+  TRUCK
+  VAN
+  MOTORCYCLE
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+}
+
+' 关系定义
+ParkingLot "1" *-- "1..*" Floor
+ParkingLot "1" *-- "1..*" EntryExitPanel
+
+Floor "1" *-- "1..*" ParkingSpot
+Floor "1" *-- "1" DisplayBoard
+
+ParkingSpot "1" -- "0..1" ElectricPanel : for electric spots >
+ParkingSpot "1" -- "1" Vehicle : contains >
+
+EntryExitPanel "1" -- "1..*" ParkingTicket : generates >
+EntryExitPanel "1" -- "1..*" Payment : processes >
+
+Customer "1" -- "0..*" ParkingTicket : holds >
+Customer "1" -- "0..*" ParkingSession : has >
+Customer "1" -- "0..1" ChargingSession : uses >
+
+ParkingAttendant --|> Employee : inheritance >
+
+ParkingTicket "1" -- "1" Payment : linked by >
+ParkingTicket "1" -- "1" PricingRule : uses >
+
+ParkingSession "1" -- "1" ParkingSpot : occupies >
+ParkingSession "1" -- "1" Vehicle : for >
+
+ChargingSession "1" -- "1" ElectricPanel : uses >
+
+DisplayBoard "1" -- "1" Floor : belongs to >
+DisplayBoard ..> ParkingSpot : queries status >
+
+PricingRule "1" -- "1" ParkingFee : defines >
+ParkingFee ..> ChargingSession : includes >
+
+@enduml
