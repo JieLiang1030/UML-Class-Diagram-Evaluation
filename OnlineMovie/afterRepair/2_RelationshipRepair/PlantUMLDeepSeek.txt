@@ -1,0 +1,132 @@
+@startuml
+' 重构后的类关系设计
+
+' 核心领域层
+class City {
+  - cityId: String
+  - name: String
+  + getCinemas(): List<Cinema>
+}
+
+class Cinema {
+  - cinemaId: String
+  - name: String
+  - address: String
+  + getHalls(): List<Hall>
+}
+
+class Hall {
+  - hallId: String
+  - name: String
+  + getAvailableScreenings(): List<Screening>
+}
+
+class Seat {
+  - seatId: String
+  - seatNumber: String
+  + isAvailable(screening: Screening): boolean
+}
+
+class Screening {
+  - screeningId: String
+  - dateTime: DateTime
+  + getOccupiedSeats(): Set<Seat>
+}
+
+class Movie {
+  - movieId: String
+  - title: String
+  - language: String
+  - genre: String
+  - releaseDate: Date
+  + addScreening(screening: Screening): void
+}
+
+' 用户服务层
+class Customer {
+  - customerId: String
+  - name: String
+  - email: String
+  + viewBookingHistory(): List<Booking>
+}
+
+class Booking {
+  - bookingId: String
+  - bookingDate: DateTime
+  - status: BookingStatus
+  + calculateTotalPrice(): Double
+}
+
+abstract class Payment {
+  - paymentId: String
+  - amount: Double
+  - paymentDate: DateTime
+  + processPayment(): Boolean
+}
+
+class CreditCardPayment {
+  - cardNumber: String
+  - expiryDate: Date
+}
+
+class CashPayment {
+  - cashReceived: Double
+}
+
+class DiscountCoupon {
+  - couponId: String
+  - code: String
+  - discountValue: Double
+  - expiryDate: Date
+  + applyTo(booking: Booking): void
+}
+
+' 基础设施层
+interface SearchService {
+  + searchMovies(criteria: SearchCriteria): List<Movie>
+}
+
+class NotificationService {
+  + sendConfirmation(booking: Booking): void
+  + sendReminder(booking: Booking): void
+}
+
+' 枚举类型
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+' 重构后的关系连接
+' 地域关系
+City "1" o-- "*" Cinema : contains >
+
+' 影院结构
+Cinema "1" *-- "1..*" Hall : manages >
+Hall "1" *-- "1..*" Seat : contains >
+Hall "1" o-- "*" Screening : hosts >
+
+' 放映管理
+Screening "1" -- "1" Movie : shows >
+Screening "1" -- "*" Seat : has arrangement >
+
+' 预订系统
+Customer "1" *-- "*" Booking : has history >
+Booking "1" -- "1" Screening : for >
+Booking "1" -- "*" Seat : reserves >
+Booking "1" ..> Payment : processes >
+Booking ..> DiscountCoupon : applies >
+
+' 支付系统
+Payment <|-- CreditCardPayment
+Payment <|-- CashPayment
+
+' 搜索服务
+SearchService ..> Movie : queries >
+SearchService ..> City : filters by >
+
+' 通知服务
+NotificationService ..> Customer : notifies >
+NotificationService ..> Booking : tracks >
+
+@enduml

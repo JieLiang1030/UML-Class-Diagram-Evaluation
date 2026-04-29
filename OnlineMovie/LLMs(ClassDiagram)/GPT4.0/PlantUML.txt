@@ -1,0 +1,79 @@
+@startuml
+' Define the classes
+
+class Movie {
+    +String title
+    +String language
+    +String genre
+    +Date releaseDate
+    +List<Screening> screenings
+    +searchMovie(title: String, language: String, genre: String, releaseDate: Date, city: String): List<Movie>
+}
+
+class Cinema {
+    +String name
+    +String city
+    +List<Hall> halls
+    +List<Movie> movies
+}
+
+class Hall {
+    +String hallName
+    +Cinema cinema
+    +List<Seat> seats
+    +List<Screening> screenings
+}
+
+class Screening {
+    +DateTime startTime
+    +Movie movie
+    +Hall hall
+    +List<Ticket> tickets
+    +List<Seat> availableSeats
+    +BookSeat(seat: Seat, customer: Customer): Ticket
+}
+
+class Seat {
+    +String seatNumber
+    +Boolean isAvailable
+}
+
+class Ticket {
+    +Customer customer
+    +Screening screening
+    +List<Seat> bookedSeats
+    +Payment payment
+}
+
+class Customer {
+    +String name
+    +String email
+    +List<Ticket> tickets
+    +Boolean hasCoupon
+    +addCoupon(coupon: Coupon): void
+    +makePayment(payment: Payment): void
+}
+
+class Payment {
+    +Float amount
+    +Boolean isPaid
+    +String paymentMethod
+}
+
+class Coupon {
+    +String code
+    +Float discountAmount
+}
+
+' Define relationships
+Movie "1" --> "*" Screening : has
+Cinema "1" --> "*" Hall : contains
+Hall "1" --> "*" Screening : shows
+Hall "1" --> "*" Seat : contains
+Screening "1" --> "*" Ticket : includes
+Customer "1" --> "*" Ticket : buys
+Customer "1" --> "*" Payment : makes
+Ticket "*" --> "1" Payment : paid by
+Customer "1" --> "*" Coupon : uses
+
+@enduml

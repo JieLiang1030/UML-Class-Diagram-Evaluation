@@ -1,0 +1,161 @@
+@startuml
+class User {
+  - username: string
+  - password: string
+  - name: string
+  - email: string
+  - phone: string
+
+  + login()
+  + logout()
+}
+
+class Customer {
+  + makeReservation()
+  + searchMovies()
+  + selectSeats()
+  + makePayment()
+}
+
+User <|-- Customer
+
+class Movie {
+  - title: string
+  - language: string
+  - genre: string
+  - releaseDate: Date
+  - duration: int
+
+  + getShowings()
+}
+
+class Cinema {
+  - name: string
+  - address: string
+
+  + getCinemaHalls()
+}
+
+class City {
+  - name: string
+  - state: string
+  - zipCode: string
+}
+
+Cinema "1" o-- "1" City : located in
+
+class CinemaHall {
+  - name: string
+  - totalSeats: int
+
+  + getSeatingArrangement()
+}
+
+Cinema "1" o-- "many" CinemaHall : has
+
+class Seat {
+  - seatNumber: string
+  - seatType: SeatType
+
+  + isAvailable()
+}
+
+CinemaHall "1" o-- "many" Seat : contains
+
+enum SeatType {
+  REGULAR
+  VIP
+  ACCESSIBLE
+}
+
+class Screening {
+  - screeningID: string
+  - startTime: DateTime
+  - endTime: DateTime
+
+  + getAvailableSeats()
+}
+
+Screening "1" o-- "1" Movie : shows
+Screening "1" o-- "1" CinemaHall : in
+
+Movie "1" -- "many" Screening : has
+
+class Booking {
+  - bookingNumber: string
+  - totalAmount: double
+
+  + cancel()
+}
+
+Customer "1" -- "many" Booking : makes
+
+Booking "1" -- "1" Screening : for
+Booking "1" o-- "1" Payment : includes
+
+class SeatReservation {
+  - status: SeatReservationStatus
+
+  + reserveSeat()
+}
+
+enum SeatReservationStatus {
+  RESERVED
+  PENDING
+  CANCELLED
+}
+
+Booking "1" o-- "many" SeatReservation : includes
+
+SeatReservation "1" -- "1" Seat : reserves
+
+class Payment {
+  - amount: double
+  - paymentDate: DateTime
+  - status: PaymentStatus
+  - method: PaymentMethod
+
+  + makePayment()
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  CASH
+}
+
+class Coupon {
+  - code: string
+  - discountAmount: double
+  - validFrom: Date
+  - validTo: Date
+
+  + isValid()
+}
+
+Booking "1" -- "0..1" Coupon : uses
+
+class Notification {
+  - notificationID: string
+  - message: string
+  - notificationType: NotificationType
+
+  + sendNotification()
+}
+
+enum NotificationType {
+  NEW_MOVIE
+  RESERVATION
+  CANCELLATION
+}
+
+Notification "many" -- "1" User : sent to
+
+Movie "1" ..> "many" Notification : triggers
+Booking "1" ..> "many" Notification : triggers
+@enduml

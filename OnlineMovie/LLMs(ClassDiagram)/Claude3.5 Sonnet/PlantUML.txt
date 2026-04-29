@@ -1,0 +1,137 @@
+@startuml Online Movie Ticket Booking System
+
+' Enums
+enum SeatStatus {
+  AVAILABLE
+  RESERVED
+  BOOKED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  CASH
+}
+
+' Main classes
+class City {
+  -cityId: String
+  -name: String
+  -state: String
+  -zipCode: String
+  +getCinemas(): List<Cinema>
+}
+
+class Cinema {
+  -cinemaId: String
+  -name: String
+  -address: String
+  -totalHalls: Integer
+  +getMovieShowings(): List<Showing>
+}
+
+class Hall {
+  -hallId: String
+  -name: String
+  -totalSeats: Integer
+  -currentShowing: Showing
+  +getSeatingArrangement(): List<Seat>
+}
+
+class Movie {
+  -movieId: String
+  -title: String
+  -description: String
+  -duration: Integer
+  -language: String
+  -genre: String
+  -releaseDate: Date
+  -rating: String
+  +getShowings(): List<Showing>
+}
+
+class Showing {
+  -showingId: String
+  -startTime: DateTime
+  -endTime: DateTime
+  -status: String
+  +getAvailableSeats(): List<Seat>
+}
+
+class Seat {
+  -seatId: String
+  -rowNumber: String
+  -seatNumber: Integer
+  -status: SeatStatus
+  -price: Double
+}
+
+class Customer {
+  -customerId: String
+  -name: String
+  -email: String
+  -phone: String
+  -address: String
+  +makeBooking(showing: Showing, seats: List<Seat>): Booking
+  +cancelBooking(booking: Booking): Boolean
+}
+
+class Booking {
+  -bookingId: String
+  -numberOfSeats: Integer
+  -timestamp: DateTime
+  -status: String
+  -totalAmount: Double
+  +cancel(): Boolean
+  +confirmPayment(): Boolean
+}
+
+class Payment {
+  -paymentId: String
+  -amount: Double
+  -timestamp: DateTime
+  -status: PaymentStatus
+  -method: PaymentMethod
+}
+
+class Notification {
+  -notificationId: String
+  -type: String
+  -content: String
+  -timestamp: DateTime
+  -status: String
+  +send(): Boolean
+}
+
+class Coupon {
+  -couponId: String
+  -code: String
+  -discountPercent: Double
+  -validFrom: Date
+  -validUntil: Date
+  -status: String
+  +isValid(): Boolean
+  +apply(amount: Double): Double
+}
+
+' Relationships
+City "1" -- "*" Cinema
+Cinema "1" -- "*" Hall
+Cinema "*" -- "*" Movie
+Hall "1" -- "*" Showing
+Movie "1" -- "*" Showing
+Showing "1" -- "*" Seat
+Customer "1" -- "*" Booking
+Booking "1" -- "*" Seat
+Booking "1" -- "1" Payment
+Booking "0..1" -- "0..1" Coupon
+Customer "1" -- "*" Notification
+Booking -- Notification
+
+@enduml

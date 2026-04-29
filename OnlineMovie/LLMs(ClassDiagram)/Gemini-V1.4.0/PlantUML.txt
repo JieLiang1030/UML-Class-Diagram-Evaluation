@@ -1,0 +1,89 @@
+After three steps of questioning,
+the first question involved reading the requirements and only providing the classes with their attributes. The second question required adding methods to the classes. The third question required adding associations between the classes.
+@startuml
+class City {
+    + id: int
+    + name: string
+    + getCinemas(): List<Cinema>
+}
+
+class Cinema {
+    + id: int
+    + name: string
+    + city: City
+    + getHalls(): List<Hall>
+}
+
+class Hall {
+    + id: int
+    + name: string
+    + cinema: Cinema
+    + getScreenings(): List<Screening>
+}
+
+class Movie {
+    + id: int
+    + title: string
+    + language: string
+    + genre: string
+    + releaseDate: date
+    + getScreenings(): List<Screening>
+}
+
+class Screening {
+    + id: int
+    + movie: Movie
+    + hall: Hall
+    + startTime: time
+    + endTime: time
+    + getAvailableSeats(): List<Seat>
+}
+
+class Customer {
+    + id: int
+    + name: string
+    + email: string
+    + password: string
+    + bookTickets(screening: Screening, seats: List<Seat>): void
+    + viewSeatingArrangement(screening: Screening): void
+    + addDiscountCoupon(coupon: DiscountCoupon): void
+}
+
+class Seat {
+    + id: int
+    + hall: Hall
+    + row: int
+    + column: int
+    + status: string
+}
+
+class Notification {
+    + id: int
+    + type: string
+    + message: string
+    + customer: Customer
+}
+
+class Payment {
+    + id: int
+    + amount: double
+    + method: string
+    + customer: Customer
+}
+
+class DiscountCoupon {
+    + id: int
+    + code: string
+    + discount: double
+}
+
+City --o Cinema
+Cinema --o Hall
+Movie --o Screening
+Screening --o Hall
+Customer --o Screening
+Screening --o Seat
+Customer --o Notification
+Customer --o Payment
+Customer --o DiscountCoupon
+@enduml

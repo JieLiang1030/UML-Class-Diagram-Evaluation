@@ -1,0 +1,126 @@
+@startuml
+
+' Define classes for the entities
+class City {
+    - cityName: String
+}
+
+class Cinema {
+    - cinemaName: String
+    - city: City
+}
+
+class CinemaHall {
+    - hallName: String
+    - cinema: Cinema
+}
+
+class Movie {
+    - title: String
+    - language: String
+    - genre: String
+    - releaseDate: Date
+}
+
+class MovieShowing {
+    - showingTime: Date
+    - cinemaHall: CinemaHall
+    - movie: Movie
+}
+
+class Seat {
+    - seatNumber: String
+    - isAvailable: Boolean
+    - isReserved: Boolean
+    - cinemaHall: CinemaHall
+}
+
+class Customer {
+    - customerName: String
+    - email: String
+}
+
+class Booking {
+    - bookingId: String
+    - bookingTime: Date
+    - customer: Customer
+    - movieShowing: MovieShowing
+    - seats: List<Seat>
+}
+
+class Payment {
+    - amount: Float
+    - paymentMethod: String
+    - paymentStatus: String
+}
+
+class CreditCardPayment {
+    - cardNumber: String
+    - expiryDate: Date
+}
+
+class CashPayment {
+    - amountPaid: Float
+}
+
+class Notification {
+    - notificationType: String
+    - notificationMessage: String
+    - customer: Customer
+}
+
+class Coupon {
+    - couponCode: String
+    - discountAmount: Float
+    - expirationDate: Date
+}
+
+class SeatSelection {
+    - selectedSeats: List<Seat>
+    - customer: Customer
+}
+
+class MovieSearchCriteria {
+    - title: String
+    - language: String
+    - genre: String
+    - releaseDate: Date
+    - city: City
+}
+
+class Reservation {
+    - reservationTime: Date
+    - customer: Customer
+    - booking: Booking
+}
+
+class Showtime {
+    - showtime: Date
+}
+
+class Admin {
+    - adminName: String
+    - adminEmail: String
+}
+
+' Define relationships
+City "1" -- "0..*" Cinema
+Cinema "1" -- "0..*" CinemaHall
+CinemaHall "1" -- "0..*" Seat
+Movie "1" -- "0..*" MovieShowing
+MovieShowing "1" -- "0..*" Seat
+MovieShowing "1" -- "0..*" Booking
+Customer "1" -- "0..*" Booking
+Booking "1" -- "0..*" SeatSelection
+Booking "1" -- "0..*" Payment
+Payment "1" -- "0..1" CreditCardPayment
+Payment "1" -- "0..1" CashPayment
+Customer "1" -- "0..*" Notification
+Booking "1" -- "0..*" Coupon
+Customer "1" -- "0..*" Reservation
+Reservation "1" -- "0..1" Booking
+CinemaHall "1" -- "0..*" Showtime
+Admin "1" -- "0..*" Movie
+Admin "1" -- "0..*" Cinema
+
+@enduml

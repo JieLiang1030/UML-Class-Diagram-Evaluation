@@ -1,0 +1,92 @@
+@startuml
+
+' Define the classes
+class Movie {
+    +String title
+    +String language
+    +String genre
+    +Date releaseDate
+    +List<Screening> screenings
+    +searchMovie(title: String, language: String, genre: String, releaseDate: Date, city: String): List<Movie>
+}
+
+class Cinema {
+    +String name
+    +String city
+    +List<Hall> halls
+    +List<Movie> movies
+}
+
+class Hall {
+    +String hallName
+    +Cinema cinema
+    +List<Seat> seats
+    +List<Screening> screenings
+}
+
+class Screening {
+    +DateTime startTime
+    +Movie movie
+    +Hall hall
+    +List<Ticket> tickets
+    +List<Seat> availableSeats
+    +BookSeat(seat: Seat, customer: Customer): Ticket
+}
+
+class Seat {
+    +String seatNumber
+    +Boolean isAvailable
+}
+
+class Ticket {
+    +Customer customer
+    +Screening screening
+    +List<Seat> bookedSeats
+    +Payment payment
+}
+
+class Customer {
+    +String name
+    +String email
+    +List<Ticket> tickets
+    +Boolean hasCoupon
+    +addCoupon(coupon: Coupon): void
+    +makePayment(payment: Payment): void
+}
+
+class Payment {
+    +Float amount
+    +Boolean isPaid
+    +String paymentMethod
+}
+
+class Coupon {
+    +String code
+    +Float discountAmount
+}
+
+' Aggregation (empty diamond)
+Cinema o-- "0..*" Hall : contains
+Cinema o-- "0..*" Movie : screens
+Hall o-- "0..*" Seat : contains
+Hall o-- "0..*" Screening : hosts
+
+' Unidirectional Association (solid line with arrow)
+Screening --> Movie : includes
+Screening --> Hall : takes place in
+Screening --> Seat : uses
+
+' Unidirectional Association (solid line with arrow)
+Ticket --> Customer : booked by
+Ticket --> Screening : corresponds to
+Ticket --> Seat : contains
+
+' Unidirectional Association (solid line with arrow)
+Customer --> Ticket : holds
+Customer --> Coupon : has
+Customer --> Payment : makes
+
+' Unidirectional Association (solid line with arrow)
+Payment --> Coupon : uses
+
+@enduml

@@ -1,0 +1,120 @@
+@startuml
+' Classes and Enums
+
+class City {
+  - cityId: String
+  - name: String
+  + getCinemas(): List<Cinema>
+}
+
+class Cinema {
+  - cinemaId: String
+  - name: String
+  - address: String
+  + getHalls(): List<Hall>
+}
+
+class Hall {
+  - hallId: String
+  - name: String
+  + getSeats(): List<Seat>
+  + getScreenings(): List<Screening>
+}
+
+class Seat {
+  - seatId: String
+  - seatNumber: String
+}
+
+class Screening {
+  - screeningId: String
+  - dateTime: DateTime
+  + getAvailableSeats(): List<Seat>
+}
+
+class Movie {
+  - movieId: String
+  - title: String
+  - language: String
+  - genre: String
+  - releaseDate: Date
+  + getScreenings(): List<Screening>
+}
+
+class Customer {
+  - customerId: String
+  - name: String
+  - email: String
+  + bookTickets(screening: Screening, seats: List<Seat>): Booking
+  + makePayment(booking: Booking, paymentMethod: PaymentMethod, discountCoupon?: DiscountCoupon): Payment
+}
+
+class Booking {
+  - bookingId: String
+  - bookingDate: DateTime
+  - status: BookingStatus
+  + confirmBooking(): void
+  + cancelBooking(): void
+}
+
+abstract class Payment {
+  - paymentId: String
+  - amount: Double
+  - paymentDate: DateTime
+  + processPayment(): Boolean
+}
+
+class CreditCardPayment {
+  - cardNumber: String
+  - expiryDate: Date
+}
+
+class CashPayment {
+  - cashReceived: Double
+}
+
+class DiscountCoupon {
+  - couponId: String
+  - code: String
+  - discountValue: Double
+  - expiryDate: Date
+  + isValid(): Boolean
+}
+
+class NotificationService {
+  + sendNotification(customer: Customer, message: String): void
+}
+
+class SearchService {
+  + searchByTitle(title: String): List<Movie>
+  + searchByCity(city: City): List<Movie>
+  + searchByGenre(genre: String): List<Movie>
+  + searchByLanguage(language: String): List<Movie>
+  + searchByReleaseDate(releaseDate: Date): List<Movie>
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+' Relationships
+
+City "1" --* "many" Cinema : contains
+Cinema "1" --* "many" Hall : contains
+Hall "1" --* "many" Seat : contains
+Hall "1" --> "many" Screening : hosts
+Movie "1" --> "many" Screening : has
+Screening --> Hall : in
+Screening --> Movie : for
+Customer "1" --* "many" Booking : makes
+Booking "many" --> "1" Screening : for
+Booking "many" --> "many" Seat : reserves
+Booking "1" --> "1" Payment : has
+Payment "0..1" --> "1" DiscountCoupon : uses
+Payment <|-- CreditCardPayment
+Payment <|-- CashPayment
+NotificationService ..> Customer : sends to
+SearchService ..> Movie : searches
+SearchService ..> City : uses
+@enduml

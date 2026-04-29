@@ -1,0 +1,157 @@
+@startuml
+' Enums
+enum SeatStatus {
+  AVAILABLE
+  RESERVED
+  BOOKED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  CASH
+}
+
+' Main classes
+class City {
+  -cityId: String
+  -name: String
+  -state: String
+  -zipCode: String
+  +getCinemas(): List<Cinema>
+}
+
+class Cinema {
+  -cinemaId: String
+  -name: String
+  -address: String
+  -totalHalls: Integer
+  +getMovieShowings(): List<Showing>
+}
+
+class Hall {
+  -hallId: String
+  -name: String
+  -totalSeats: Integer
+  -currentShowing: Showing
+  +getSeatingArrangement(): List<Seat>
+}
+
+class Movie {
+  -movieId: String
+  -title: String
+  -description: String
+  -durationMinutes: Integer
+  -language: String
+  -genre: String
+  -releaseDate: Date
+  -country: String
+  +getShowings(): List<Showing>
+}
+
+class Showing {
+  -showingId: String
+  -startTime: DateTime
+  -endTime: DateTime
+  -hallId: String
+  +getAvailableSeats(): List<Seat>
+}
+
+class Seat {
+  -seatId: String
+  -hallId: String
+  -rowNumber: String
+  -seatNumber: Integer
+  -status: SeatStatus
+  -price: Double
+}
+
+class Customer {
+  -customerId: String
+  -name: String
+  -email: String
+  -phone: String
+  -address: String
+  +makeBooking(showing: Showing, seats: List<Seat>): Booking
+  +cancelBooking(booking: Booking): Boolean
+}
+
+class Booking {
+  -bookingId: String
+  -customerId: String
+  -showingId: String
+  -bookingTime: DateTime
+  -status: String
+  -totalAmount: Double
+  +cancel(): Boolean
+  +confirmPayment(): Boolean
+}
+
+class Ticket {
+  -ticketId: String
+  -bookingId: String
+  -showingId: String
+  -seatId: String
+  -price: Double
+  -status: String
+  +cancel(): Boolean
+}
+
+class Payment {
+  -paymentId: String
+  -bookingId: String
+  -amount: Double
+  -paymentTime: DateTime
+  -status: PaymentStatus
+  -method: PaymentMethod
+  +process(): Boolean
+  +refund(): Boolean
+}
+
+class Notification {
+  -notificationId: String
+  -userId: String
+  -message: String
+  -sentTime: DateTime
+  -status: String
+  +send(): Boolean
+}
+
+class Coupon {
+  -couponId: String
+  -code: String
+  -discountPercent: Double
+  -validFrom: Date
+  -validUntil: Date
+  -status: String
+  +isValid(): Boolean
+  +apply(amount: Double): Double
+}
+
+class Search {
+  +searchMovies(criteria: Map): List<Movie>
+  +searchShowings(movieId: String, date: Date): List<Showing>
+}
+
+' Relationships
+City "1" -- "*" Cinema
+Cinema "1" -- "*" Hall
+Cinema "*" -- "*" Movie
+Hall "1" -- "*" Showing
+Movie "1" -- "*" Showing
+Showing "1" -- "*" Seat
+Customer "1" -- "*" Booking
+Booking "1" -- "*" Ticket
+Booking "1" -- "1" Payment
+Booking "0..1" -- "0..1" Coupon
+Customer "1" -- "*" Notification
+Ticket "1" -- "1" Seat
+Search -- Movie
+Search -- Showing
+@enduml

@@ -1,0 +1,14 @@
+Based on the following requirements, create the class diagram in the UML model diagram and output in PlantUML. The online movie ticket booking system helps its customers purchase movie tickets. An electronic ticketing system allows customers to browse the movies currently playing and book seats at any time and from anywhere. The system requires the following requirements for our ticketing service:
+
+1. It should be able to list the cities where the affiliated cinemas are located.
+2. Each cinema can have multiple halls, and each hall can show one movie screening at a time.
+3. Each Movie will have multiple showings.
+4. Customers should be able to search for movies by title, language, genre, release date, and city name.
+5. Customers choose a movie, and the service should display the cinema that will show the movie and its available screenings.
+6. Customers should be able to select a specific screening and book tickets at a particular cinema.
+7. The service should show the seating arrangement of the cinema to the customer. The customer should be able to choose multiple seats based on their preference.
+8. Passengers should be able to distinguish between available seats and reserved seats.
+9. The system should send notifications whenever there is a new movie, as well as when a reservation or cancellation is made.
+10. Our system's customers should be able to pay using credit cards or cash.
+11. The system should ensure that no two passengers can book the same seat.
+12. Buyers should be able to add discount coupons to their payment.

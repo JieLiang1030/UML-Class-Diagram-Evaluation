@@ -1,0 +1,102 @@
+@startuml
+
+' Entities
+class City {
+  - cityId: String
+  - name: String
+  + getCinemas(): List<Cinema>
+}
+
+class Cinema {
+  - cinemaId: String
+  - name: String
+  + getHalls(): List<Hall>
+}
+
+class Hall {
+  - hallId: String
+  + getSeats(): List<Seat>
+  + getScreenings(): List<Screening>
+}
+
+class Seat {
+  - seatId: String
+  - row: int
+  - column: int
+}
+
+class Screening {
+  - screeningId: String
+  + getAvailableSeats(): List<Seat>
+}
+
+class Movie {
+  - movieId: String
+  - title: String
+  - metadata: MovieMetadata
+}
+
+' Users
+class Customer {
+  - customerId: String
+  + getDiscountRate(): Double
+}
+
+class RegularCustomer extends Customer
+class GoldCustomer extends Customer
+class PlatinumCustomer extends Customer
+
+' Booking
+class Booking {
+  - currentState: BookingState
+  + confirm()
+  + cancel()
+}
+
+interface BookingState {
+  + confirm()
+  + cancel()
+}
+
+class ConfirmedState implements BookingState
+class CancelledState implements BookingState
+class PendingPaymentState implements BookingState
+
+' Payment
+abstract class Payment {
+  - strategy: PaymentStrategy
+  + processPayment()
+}
+
+interface PaymentStrategy {
+  + executePayment()
+}
+
+class CreditCardStrategy implements PaymentStrategy
+class AlipayStrategy implements PaymentStrategy
+class CouponWrapperStrategy implements PaymentStrategy {
+  - baseStrategy: PaymentStrategy
+  - coupon: DiscountCoupon
+}
+
+' Services
+interface SearchService {
+  + searchMovies(criteria: SearchCriteria): List<Movie>
+}
+
+class ElasticSearchService implements SearchService
+
+' Relationships
+City "1" --* "many" Cinema
+Cinema "1" --* "many" Hall
+Hall "1" --* "many" Seat
+Hall "1" --> "many" Screening
+Movie "1" --> "many" Screening
+Screening --> Hall
+Customer "1" --* "many" Booking
+Booking "many" --> "1" Screening
+Booking "many" --> "many" Seat
+Booking "1" --> "1" Payment
+Payment o-- PaymentStrategy
+CouponWrapperStrategy --> DiscountCoupon
+@enduml
