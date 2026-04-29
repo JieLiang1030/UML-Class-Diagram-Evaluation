@@ -1,0 +1,121 @@
+@startuml
+
+!define MAINPACKAGE #DDDDDD
+
+skinparam class {
+    BackgroundColor #MAINPACKAGE
+    BorderColor #333
+}
+
+package "Core Entities" {
+  interface Votable {
+    +upvote()
+    +downvote()
+  }
+  
+  interface Closeable {
+    +requestClose()
+    +confirmClose()
+  }
+  
+  interface Reportable {
+    +flag(reason: String)
+    +reviewFlag()
+  }
+  
+  class User {
+    +String id
+    +String name
+    +String email
+  }
+  
+  class Member {
+    +Account account
+    +postQuestion(title: String, content: String): Question
+    +addAnswer(question: Question, content: String): Answer
+  }
+  
+  interface PrivilegedUser {
+    +closeQuestion()
+    +reopenQuestion()
+  }
+  
+  class Moderator {
+    +List<Question> moderatedQuestions
+  }
+  
+  class Question {
+    +String title
+    +String content
+    +QuestionState state
+    +int upvoteCount
+    +List<Answer> answers
+    +List<Tag> tags
+  }
+  
+  class Answer {
+    +String content
+    +int upvoteCount
+  }
+  
+  class Comment {
+    +String content
+  }
+}
+
+package "State Management" {
+  interface QuestionState {
+    +voteToClose()
+    +voteToDelete()
+  }
+  
+  class OpenState implements QuestionState
+  class ClosedState implements QuestionState
+  class DeletedState implements QuestionState
+}
+
+package "Voting System" {
+  class VoteManager {
+    +registerVote(voter: Member, votable: Votable)
+    +calculateReputation()
+  }
+}
+
+package "Tagging System" {
+  class Tag {
+    +String name
+    +int usageCount
+    +incrementUsage()
+  }
+  
+  class TaggingPolicy {
+    +validateTag(tag: Tag)
+    +getPopularTags()
+  }
+}
+
+' 继承与实现关系
+User <|-- Member
+PrivilegedUser <|.. Moderator
+Member o-- Moderator : role
+
+Question ..|> Votable
+Question ..|> Closeable
+Answer ..|> Votable
+Answer ..|> Reportable
+
+Question *-- QuestionState
+QuestionState <|-- OpenState
+QuestionState <|-- ClosedState
+QuestionState <|-- DeletedState
+
+' 主要关联关系
+Member "1" --> "0..*" Question : posts
+Member "1" --> "0..*" Answer : posts
+Question "1" --> "0..*" Answer : contains
+Question "1" --> "0..*" Tag : tagged with
+Question "1" --> "1" VoteManager : voting
+VoteManager "1" --> "0..*" Vote : manages
+Moderator "1" --> "0..*" Question : moderates
+
+@enduml

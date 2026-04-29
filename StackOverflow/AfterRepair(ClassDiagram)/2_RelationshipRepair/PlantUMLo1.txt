@@ -1,0 +1,155 @@
+@startuml
+
+skinparam classAttributeIcon true
+
+' Enum definitions
+enum QuestionStatus {
+    OPEN
+    CLOSED
+    DELETED
+}
+
+enum FlagType {
+    SPAM
+    ABUSE
+    OFF_TOPIC
+    MODERATOR_ATTENTION
+    OTHER
+}
+
+enum VoteType {
+    UPVOTE
+    DOWNVOTE
+    CLOSE_VOTE
+    DELETE_VOTE
+}
+
+' Abstract User class
+abstract class User {
+    - userID: int
+    - name: String
+    - email: String
+    + searchQuestions(query: String): List<Question>
+    + viewQuestion(q: Question)
+}
+
+' Member class extending User
+class Member {
+    - reputation: int
+    - badges: List<Badge>
+    + postQuestion(q: Question)
+    + postAnswer(a: Answer)
+    + addComment(c: Comment)
+    + upvote(p: Post)
+    + flag(p: Post, f: Flag)
+    + addBounty(q: Question, b: Bounty)
+    + voteToCloseQuestion(q: Question)
+    + voteToDeleteQuestion(q: Question)
+}
+
+' Moderator class extending Member
+class Moderator {
+    + closeQuestion(q: Question)
+    + reopenQuestion(q: Question)
+    + deleteQuestion(q: Question)
+    + undeleteQuestion(q: Question)
+}
+
+User <|-- Member
+Member <|-- Moderator
+
+' Abstract Post class
+abstract class Post {
+    - postID: int
+    - content: String
+    - creationTime: DateTime
+    - upvotes: int
+    - flags: List<Flag>
+    + addComment(c: Comment)
+    + upvote()
+    + flag(f: Flag)
+}
+
+' Question class extending Post
+class Question {
+    - title: String
+    - status: QuestionStatus
+    - answers: List<Answer>
+    - comments: List<Comment>
+    - tags: List<Tag>
+    - bounties: List<Bounty>
+    + addAnswer(a: Answer)
+    + addBounty(b: Bounty)
+    + addTag(t: Tag)
+}
+
+' Answer class extending Post
+class Answer {
+    - comments: List<Comment>
+}
+
+' Comment class extending Post
+class Comment {
+}
+
+Post <|-- Question
+Post <|-- Answer
+Post <|-- Comment
+
+' Flag class
+class Flag {
+    - flagType: FlagType
+    - reason: String
+    - creationTime: DateTime
+}
+
+' Vote class
+class Vote {
+    - voteType: VoteType
+    - creationTime: DateTime
+}
+
+' Tag class
+class Tag {
+    - tagID: int
+    - name: String
+    - description: String
+    - usageCount: int
+    + getUsageCount(): int
+}
+
+' Badge class
+class Badge {
+    - badgeID: int
+    - name: String
+    - description: String
+}
+
+' Bounty class
+class Bounty {
+    - amount: int
+    - startDate: DateTime
+    - endDate: DateTime
+    - offeredBy: Member
+}
+
+' Relationships
+Member "1" o-- "*" Question : "asks"
+Member "1" o-- "*" Answer : "posts"
+Member "1" o-- "*" Comment : "posts"
+Member "1" o-- "*" Vote : "makes"
+Member "1" o-- "*" Flag : "flags"
+Member "1" o-- "*" Badge : "earns"
+Member "1" o-- "*" Bounty : "offers"
+
+Question "1" o-- "*" Answer : "has"
+Question "1" o-- "*" Comment : "has"
+Question "1" o-- "*" Tag : "has"
+Question "1" o-- "*" Bounty : "has"
+
+Answer "1" o-- "*" Comment : "has"
+
+Vote "1" --> "1" Post : "on"
+Flag "1" --> "1" Post : "on"
+
+@enduml

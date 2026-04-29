@@ -1,0 +1,87 @@
+@startuml
+
+class User {
+    -userID: int
+    -username: String
+    -email: String
+    -isMember: Boolean
+    +login(): void
+    +logout(): void
+    +viewQuestions(): void
+    +upvoteQuestion(q: Question): void
+    +downvoteQuestion(q: Question): void
+    +addAnswer(q: Question, a: Answer): void
+    +addComment(c: Comment): void
+    +flagItem(i: Item): void
+    +addBounty(q: Question, amount: int): void
+    +earnBadge(b: Badge): void
+    +addTag(t: Tag): void
+}
+
+class Member {
+    +postQuestion(q: Question): void
+    +addAnswer(q: Question, a: Answer): void
+    +addCommentToAnswer(a: Answer, c: Comment): void
+    +voteToCloseQuestion(q: Question): void
+    +addTagToQuestion(q: Question, t: Tag): void
+}
+
+class Moderator {
+    +closeQuestion(q: Question): void
+    +reopenQuestion(q: Question): void
+    +deleteQuestion(q: Question): void
+    +undeleteQuestion(q: Question): void
+}
+
+class Question {
+    -questionID: int
+    -title: String
+    -content: String
+    -tags: List<Tag>
+    -bountyAmount: int
+    -status: String
+    +postAnswer(a: Answer): void
+    +addTag(t: Tag): void
+}
+
+class Answer {
+    -answerID: int
+    -content: String
+    +addComment(c: Comment): void
+}
+
+class Comment {
+    -commentID: int
+    -content: String
+}
+
+class Tag {
+    -tagID: int
+    -name: String
+}
+
+class Item {
+    +itemID: int
+    +content: String
+    +flagForModeration(): void
+}
+
+class Badge {
+    -badgeID: int
+    -name: String
+    -description: String
+}
+
+User <|-- Member
+Member <|-- Moderator
+User "1" *-- "*" Question
+User "1" *-- "*" Answer
+User "1" *-- "*" Comment
+Question "*" *-- "*" Tag
+Question "*" *-- "*" Answer
+Answer "*" *-- "*" Comment
+Item <|-- Question
+Item <|-- Answer
+Item <|-- Comment
+
+@enduml

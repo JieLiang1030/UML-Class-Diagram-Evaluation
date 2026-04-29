@@ -1,0 +1,128 @@
+@startuml
+
+' 用户体系
+abstract class User {
+  - userId: String
+  - username: String
+  - email: String
+  - creationDate: DateTime
+}
+
+class Guest {
+  + searchQuestions(keyword: String): List<Question>
+  + viewQuestion(questionId: String): Question
+}
+
+class Member {
+  - reputation: int
+  - badges: List<Badge>
+  + postQuestion(title: String, content: String): Question
+  + addAnswer(question: Question, content: String): Answer
+  + addComment(post: Postable, content: String): Comment
+  + upvote(votable: Votable)
+  + flag(post: Postable, reason: String)
+  + addBounty(question: Question, points: int)
+  + voteToClose(question: Question)
+  + voteToDelete(question: Question)
+}
+
+class Moderator {
+  + closeQuestion(question: Question)
+  + reopenQuestion(question: Question)
+  + undeleteQuestion(question: Question)
+}
+
+' 内容体系
+interface Postable {
+  + getContent(): String
+  + getScore(): int
+}
+
+interface Votable {
+  + upvote()
+  + downvote()
+}
+
+class Question {
+  - questionId: String
+  - title: String
+  - tags: List<Tag>
+  - status: QuestionStatus
+  - bounty: Bounty
+  + addTag(tag: Tag)
+  + acceptAnswer(answer: Answer)
+}
+
+class Answer {
+  - isAccepted: boolean
+}
+
+class Comment {
+  - commentId: String
+}
+
+' 社区体系
+class Tag {
+  - tagName: String
+  - usageCount: int
+  + incrementUsage()
+}
+
+class Badge {
+  - badgeId: String
+  - name: String
+  - description: String
+}
+
+class Bounty {
+  - points: int
+  - startDate: DateTime
+  - endDate: DateTime
+}
+
+class Flag {
+  - reason: String
+  - status: FlagStatus
+}
+
+enum QuestionStatus {
+  OPEN
+  CLOSED
+  DELETED
+}
+
+enum FlagStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+' 关系定义
+User <|-- Guest
+User <|-- Member
+Member <|-- Moderator
+
+Postable <|.. Question
+Postable <|.. Answer
+Postable <|.. Comment
+
+Votable <|.. Question
+Votable <|.. Answer
+Votable <|.. Comment
+
+Member "1" *-- "*" Badge : earns >
+Member "1" -- "*" Question : posts >
+Member "1" -- "*" Answer : provides >
+Member "1" -- "*" Comment : writes >
+Member "1" -- "*" Bounty : offers >
+
+Question "1" *-- "0..1" Bounty : has >
+Question "1" -- "*" Tag : tagged with >
+Question "1" -- "*" Answer : has >
+Question "1" -- "*" Comment : has >
+Answer "1" -- "*" Comment : has >
+
+Votable "1" -- "*" Member : voted by >
+Postable "1" -- "*" Flag : flagged by >
+
+@enduml

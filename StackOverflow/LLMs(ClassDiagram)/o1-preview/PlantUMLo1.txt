@@ -1,0 +1,117 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' Class definitions
+abstract class User {
+    - userID: int
+    - name: String
+    + searchQuestions()
+}
+
+class Guest {
+}
+
+class Member {
+    - reputation: int
+    - badges: List<Badge>
+    + addQuestion()
+    + addAnswer()
+    + addComment()
+    + upvote(target)
+    + flag(target)
+    + addBounty(amount)
+    + addTag(question, tag)
+    + voteToCloseQuestion(question)
+    + voteToDeleteQuestion(question)
+}
+
+class Moderator {
+    + closeQuestion(question)
+    + reopenQuestion(question)
+    + deleteQuestion(question)
+    + undeleteQuestion(question)
+}
+
+class Question {
+    - questionID: int
+    - title: String
+    - content: String
+    - status: String
+    - votes: int
+    - bounty: int
+    - timestamp: DateTime
+    - author: Member
+    - answers: List<Answer>
+    - comments: List<Comment>
+    - tags: List<Tag>
+    + addAnswer(answer)
+    + addComment(comment)
+    + upvote()
+}
+
+class Answer {
+    - answerID: int
+    - content: String
+    - votes: int
+    - timestamp: DateTime
+    - author: Member
+    - comments: List<Comment>
+    + addComment(comment)
+    + upvote()
+}
+
+class Comment {
+    - commentID: int
+    - content: String
+    - votes: int
+    - timestamp: DateTime
+    - author: Member
+    + upvote()
+}
+
+class Badge {
+    - badgeID: int
+    - name: String
+    - description: String
+}
+
+class Tag {
+    - tagID: int
+    - name: String
+    - usageCount: int
+}
+
+' Inheritance relationships
+User <|-- Guest
+User <|-- Member
+Member <|-- Moderator
+
+' Associations
+Member "1" o-- "*" Badge : earns
+Member "1" --> "*" Question : asks
+Member "1" --> "*" Answer : provides
+Member "1" --> "*" Comment : writes
+Question "1" --> "0..*" Answer : has
+Question "1" --> "0..*" Comment : has
+Question "1" --> "0..*" Tag : tagged with
+Question "1" --> "1" Member : author
+Answer "1" --> "0..*" Comment : has
+Answer "1" --> "1" Member : author
+Comment "*" --> "1" Member : author
+
+' Actions
+Member --> Question : upvote()
+Member --> Answer : upvote()
+Member --> Comment : upvote()
+Member --> Question : flag()
+Member --> Answer : flag()
+Member --> Comment : flag()
+Member --> Question : addBounty()
+Member --> Question : voteToCloseQuestion()
+Member --> Question : voteToDeleteQuestion()
+Moderator --> Question : closeQuestion()
+Moderator --> Question : reopenQuestion()
+Moderator --> Question : deleteQuestion()
+Moderator --> Question : undeleteQuestion()
+
+@enduml

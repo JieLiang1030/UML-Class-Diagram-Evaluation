@@ -1,0 +1,193 @@
+@startuml
+
+' 定义用户类
+class User {
+  - username: string
+  - password: string
+  - name: string
+  - email: string
+  - phone: string
+
+  + login()
+  + logout()
+}
+
+class Customer {
+  + makeReservation()
+  + searchMovies()
+  + selectSeats()
+  + makePayment()
+}
+
+User <|-- Customer
+
+' 定义电影相关类
+class Movie {
+  - title: string
+  - language: string
+  - genre: string
+  - releaseDate: Date
+  - duration: int
+
+  + getShowings()
+}
+
+class Cinema {
+  - name: string
+  - address: string
+
+  + getCinemaHalls()
+}
+
+class City {
+  - name: string
+  - state: string
+  - zipCode: string
+}
+
+Cinema "1" -- "1" City : located in >
+
+class CinemaHall {
+  - name: string
+  - totalSeats: int
+
+  + getSeatingArrangement()
+}
+
+Cinema "1" -- "many" CinemaHall : contains >
+
+' 定义座位及其子类
+abstract class Seat {
+  - seatNumber: string
+
+  + isAvailable()
+}
+
+class RegularSeat
+class VIPSeat
+class AccessibleSeat
+
+Seat <|-- RegularSeat
+Seat <|-- VIPSeat
+Seat <|-- AccessibleSeat
+
+CinemaHall "1" -- "many" Seat : has >
+
+' 取消了SeatType枚举和seatType属性
+
+' 定义放映场次
+class Screening {
+  - screeningID: string
+  - startTime: DateTime
+  - endTime: DateTime
+
+  + getAvailableSeats()
+}
+
+Screening "1" *-- "1" Movie : shows >
+Screening "1" *-- "1" CinemaHall : in >
+
+Movie "1" -- "many" Screening : has >
+
+' 定义预订和相关类
+class Booking {
+  - bookingNumber: string
+  - screening: Screening
+  - customer: Customer
+  - totalAmount: double
+  - payment: Payment
+
+  + cancel()
+}
+
+Customer "1" -- "many" Booking : makes >
+
+Booking "1" *-- "1" Screening : for >
+Booking "1" *-- "1" Payment : includes >
+
+' 定义座位预订
+class SeatReservation {
+  - seat: Seat
+  - status: SeatReservationStatus
+
+  + reserveSeat()
+}
+
+enum SeatReservationStatus {
+  RESERVED
+  PENDING
+  CANCELLED
+}
+
+Booking "1" *-- "many" SeatReservation : includes >
+
+SeatReservation "1" *-- "1" Seat : of >
+SeatReservation "1" *-- "1" Booking : in >
+
+' 定义支付类及其子类
+abstract class Payment {
+  - amount: double
+  - paymentDate: DateTime
+  - status: PaymentStatus
+
+  + makePayment()
+}
+
+class CreditCardPayment {
+  - cardNumber: string
+  - cardHolderName: string
+  - expiryDate: Date
+
+  + makePayment()
+}
+
+class CashPayment {
+  + makePayment()
+}
+
+Payment <|-- CreditCardPayment
+Payment <|-- CashPayment
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+' 取消了PaymentMethod枚举和method属性
+
+' 定义优惠券
+class Coupon {
+  - code: string
+  - discountAmount: double
+  - validFrom: Date
+  - validTo: Date
+
+  + isValid()
+}
+
+Booking "1" *-- "0..1" Coupon : uses >
+
+' 定义通知类及其子类
+abstract class Notification {
+  - notificationID: string
+  - message: string
+  - recipient: User
+
+  + sendNotification()
+}
+
+class NewMovieNotification
+class ReservationNotification
+class CancellationNotification
+
+Notification <|-- NewMovieNotification
+Notification <|-- ReservationNotification
+Notification <|-- CancellationNotification
+
+' 取消了NotificationType枚举和notificationType属性
+
+Movie "1" -- "many" Notification : generates >
+Booking "1" -- "many" Notification : triggers >
+
+@enduml

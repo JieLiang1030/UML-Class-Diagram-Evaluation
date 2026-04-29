@@ -1,0 +1,135 @@
+@startuml
+
+' 定义User类及其子类
+class User {
+    + userID: int
+    + name: String
+    + email: String
+}
+
+class Guest {
+    + searchQuestions()
+    + viewQuestions()
+}
+
+class Member {
+    + reputation: int
+    + badges: List<Badge>
+    + postQuestion()
+    + addAnswer()
+    + addComment()
+    + upvote()
+    + flag()
+    + addBounty()
+    + voteToClose()
+    + voteToDelete()
+    + addTag()
+}
+
+class Moderator {
+    + closeQuestion()
+    + reopenQuestion()
+    + undeleteQuestion()
+}
+
+User <|-- Guest
+User <|-- Member
+Member <|-- Moderator
+
+' 定义Content抽象类及其子类
+abstract class Content {
+    + contentID: int
+    + description: String
+    + creationDateTime: DateTime
+    + createdBy: Member
+}
+
+class Question {
+    + title: String
+    + status: String
+    + views: int
+    + tags: List<Tag>
+    + bounty: Bounty
+    + addAnswer()
+    + addComment()
+}
+
+class Answer {
+    + addComment()
+}
+
+class Comment
+
+Content <|-- Question
+Content <|-- Answer
+Content <|-- Comment
+
+' 定义Vote类
+class Vote {
+    + voteID: int
+    + voteType: VoteType
+    + creationDateTime: DateTime
+    + votedBy: Member
+}
+
+enum VoteType {
+    UPVOTE
+    DOWNVOTE
+}
+
+' 定义Flag类
+class Flag {
+    + flagID: int
+    + reason: String
+    + creationDateTime: DateTime
+    + flaggedBy: Member
+}
+
+' 定义Bounty类
+class Bounty {
+    + reputationPoints: int
+    + creationDateTime: DateTime
+    + offeredBy: Member
+}
+
+' 定义Badge类
+class Badge {
+    + badgeID: int
+    + name: String
+    + description: String
+}
+
+' 定义Tag类
+class Tag {
+    + tagID: int
+    + tagName: String
+    + usageCount: int
+}
+
+' 定义System类
+class System {
+    + identifyMostFrequentTags()
+}
+
+' 定义类之间的关系
+Member "1" -- "0..*" Question : posts
+Member "1" -- "0..*" Answer : provides
+Member "1" -- "0..*" Comment : writes
+Question "1" -- "0..*" Answer : has
+Question "1" -- "0..*" Comment : has
+Answer "1" -- "0..*" Comment : has
+Content "1" -- "0..*" Vote : receives
+Member "1" -- "0..*" Vote : casts
+Content "1" -- "0..*" Flag : receives
+Member "1" -- "0..*" Flag : raises
+Question "1" o-- "0..1" Bounty : has
+Member "1" -- "0..*" Bounty : offers
+Member "1" -- "0..*" Badge : earns
+Question "1" -- "0..*" Tag : tagged with
+Tag "0..*" -- "0..*" Question : tags
+Guest "1" ..> "0..*" Question : searches/views
+
+' 系统与Tag的关系
+System ..> Tag : identifyMostFrequentTags()
+
+@enduml

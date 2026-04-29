@@ -1,0 +1,137 @@
+@startuml
+
+interface Votable {
+}
+
+interface Flagable {
+}
+
+interface Commentable {
+}
+
+class User {
+  +String id
+  +String name
+  +String email
+}
+
+class Guest {
+}
+
+class Member {
+  +postQuestion(title: String, content: String): Question
+  +addAnswer(question: Question, content: String): Answer
+  +addComment(commentable: Commentable, content: String): Comment
+  +upvote(votable: Votable): void
+  +flag(flaggable: Flagable, reason: String): void
+  +addBounty(question: Question, amount: int): Bounty
+  +addTag(question: Question, tag: Tag): void
+  +voteToClose(question: Question): void
+  +voteToDelete(question: Question): void
+  +earnBadge(badge: Badge): void
+}
+
+class Moderator {
+  +closeQuestion(question: Question): void
+  +reopenQuestion(question: Question): void
+  +undeleteQuestion(question: Question): void
+}
+
+class Question {
+  +String title
+  +String content
+  +Status status
+  +int upvoteCount
+  +List<Answer> answers
+  +List<Comment> comments
+  +List<Tag> tags
+  +Bounty bounty
+  +int closeVotes
+  +int deleteVotes
+  +addTag(tag: Tag): void
+}
+
+class Answer {
+  +String content
+  +int upvoteCount
+  +List<Comment> comments
+}
+
+class Comment {
+  +String content
+}
+
+class Tag {
+  +String name
+  +int usageCount
+  +incrementUsage(): void
+  +static getMostFrequentTags(): List<Tag>
+}
+
+class Vote {
+  +Member voter
+  +Votable votable
+}
+
+class Flag {
+  +Member flagger
+  +Flagable flaggable
+  +String reason
+}
+
+class Bounty {
+  +int amount
+  +Date expirationDate
+}
+
+class Badge {
+  +String name
+  +String description
+}
+
+enum Status {
+  OPEN
+  CLOSED
+  DELETED
+}
+
+' Inheritance relationships
+User <|-- Guest
+User <|-- Member
+Member <|-- Moderator
+
+' Interface implementations
+Question ..|> Votable
+Answer ..|> Votable
+Comment ..|> Votable
+
+Question ..|> Flagable
+Answer ..|> Flagable
+Comment ..|> Flagable
+
+Question ..|> Commentable
+Answer ..|> Commentable
+
+' Associations
+Member "1" --> "0..*" Question : posts
+Member "1" --> "0..*" Answer : posts
+Member "1" --> "0..*" Comment : posts
+Member "1" --> "0..*" Vote : casts
+Member "1" --> "0..*" Flag : raises
+Member "1" --> "0..*" Bounty : offers
+Member "0..*" --> "0..*" Badge : earns
+
+Question "1" --> "0..*" Answer : contains
+Question "1" --> "0..*" Comment : has
+Question "0..*" --> "0..*" Tag : tagged with
+Question "1" --> "0..1" Bounty : has
+
+Answer "1" --> "0..*" Comment : has
+
+' Composition relationships
+Question *-- Member : author
+Answer *-- Member : author
+Comment *-- Member : author
+Bounty *-- Member : offeredBy
+
+@enduml

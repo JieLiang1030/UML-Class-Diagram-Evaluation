@@ -1,0 +1,172 @@
+@startuml
+
+' ------------------ ENUMS ------------------
+enum VoteType {
+    Upvote
+    Downvote
+}
+
+enum FlagType {
+    Offensive
+    Spam
+    LowQuality
+}
+
+' ------------------ CLASSES ------------------
+
+class Question {
+    - questionId: int
+    - title: String
+    - content: String
+    - creationDate: DateTime
+    - author: Member
+    - tags: List<Tag>
+    - answers: List<Answer>
+    - comments: List<Comment>
+    - votes: List<Vote>
+    - flagged: boolean
+    + addAnswer(answer: Answer): void
+    + addComment(comment: Comment): void
+    + addTag(tag: Tag): void
+    + addVote(vote: Vote): void
+    + addFlag(flag: Flag): void
+}
+
+class Answer {
+    - answerId: int
+    - content: String
+    - creationDate: DateTime
+    - author: Member
+    - question: Question
+    - comments: List<Comment>
+    - votes: List<Vote>
+    - flagged: boolean
+    + addComment(comment: Comment): void
+    + addVote(vote: Vote): void
+    + addFlag(flag: Flag): void
+}
+
+class Comment {
+    - commentId: int
+    - content: String
+    - creationDate: DateTime
+    - author: Member
+    - question: Question
+    - answer: Answer
+    - votes: List<Vote>
+    + addVote(vote: Vote): void
+}
+
+class Tag {
+    - tagId: int
+    - name: String
+}
+
+class Member {
+    - memberId: int
+    - username: String
+    - email: String
+    - reputation: int
+    - badges: List<Badge>
+    + postQuestion(question: Question): void
+    + postAnswer(answer: Answer): void
+    + postComment(comment: Comment): void
+    + upvote(entity: Question/Answer/Comment): void
+    + downvote(entity: Question/Answer/Comment): void
+    + addBounty(question: Question, bountyAmount: int): void
+}
+
+class Guest {
+    - guestId: int
+    + searchQuestions(query: String): List<Question>
+}
+
+class Moderator {
+    - moderatorId: int
+    + closeQuestion(question: Question): void
+    + reopenQuestion(question: Question): void
+    + deleteQuestion(question: Question): void
+    + undeleteQuestion(question: Question): void
+}
+
+class Badge {
+    - badgeId: int
+    - name: String
+    - description: String
+}
+
+class Bounty {
+    - bountyId: int
+    - amount: int
+    - question: Question
+    - author: Member
+}
+
+class Vote {
+    - voteId: int
+    - type: VoteType
+    - author: Member
+}
+
+class Flag {
+    - flagId: int
+    - type: FlagType
+    - author: Member
+}
+
+class CloseRequest {
+    - requestId: int
+    - requestDate: DateTime
+    - question: Question
+    - author: Member
+}
+
+class DeletionRequest {
+    - requestId: int
+    - requestDate: DateTime
+    - question: Question
+    - author: Member
+}
+
+' ------------------ RELATIONSHIPS ------------------
+
+Member "1" -- "*" Question
+Member "1" -- "*" Answer
+Member "1" -- "*" Comment
+Member "1" -- "*" Vote
+Member "1" -- "*" Flag
+Member "1" -- "*" Badge
+Member "1" -- "*" Bounty
+Member "1" o-- "*" CloseRequest
+Member "1" o-- "*" DeletionRequest
+
+Question "1" o-- "*" Answer
+Question "1" o-- "*" Comment
+Question "1" o-- "*" Tag
+Question "1" o-- "*" Vote
+Question "1" o-- "*" Flag
+
+Answer "1" o-- "*" Comment
+Answer "1" o-- "*" Vote
+Answer "1" o-- "*" Flag
+
+Comment "1" o-- "*" Vote
+Comment "1" o-- "*" Flag
+
+Vote "1" o-- "1" Member
+Vote "1" o-- "1" Question
+Vote "1" o-- "1" Answer
+Vote "1" o-- "1" Comment
+
+Flag "1" o-- "1" Member
+Flag "1" o-- "1" Question
+Flag "1" o-- "1" Answer
+Flag "1" o-- "1" Comment
+
+Tag "1" o-- "*" Question
+
+Moderator "1" -- "*" Question
+Moderator "1" -- "*" CloseRequest
+Moderator "1" -- "*" DeletionRequest
+
+@enduml

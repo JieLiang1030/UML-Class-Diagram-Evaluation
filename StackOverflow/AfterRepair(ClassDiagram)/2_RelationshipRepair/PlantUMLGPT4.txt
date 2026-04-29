@@ -1,0 +1,100 @@
+@startuml
+
+' Define the classes
+class User {
+    -userID: int
+    -username: String
+    -email: String
+    -isMember: Boolean
+    +login(): void
+    +logout(): void
+    +viewQuestions(): void
+    +upvoteQuestion(q: Question): void
+    +downvoteQuestion(q: Question): void
+    +addAnswer(q: Question, a: Answer): void
+    +addComment(c: Comment): void
+    +flagItem(i: Item): void
+    +addBounty(q: Question, amount: int): void
+    +earnBadge(b: Badge): void
+    +addTag(t: Tag): void
+}
+
+class Member {
+    +postQuestion(q: Question): void
+    +addAnswer(q: Question, a: Answer): void
+    +addCommentToAnswer(a: Answer, c: Comment): void
+    +voteToCloseQuestion(q: Question): void
+    +addTagToQuestion(q: Question, t: Tag): void
+}
+
+class Moderator {
+    +closeQuestion(q: Question): void
+    +reopenQuestion(q: Question): void
+    +deleteQuestion(q: Question): void
+    +undeleteQuestion(q: Question): void
+}
+
+class Question {
+    -questionID: int
+    -title: String
+    -content: String
+    -tags: List<Tag>
+    -bountyAmount: int
+    -status: String
+    +postAnswer(a: Answer): void
+    +addTag(t: Tag): void
+}
+
+class Answer {
+    -answerID: int
+    -content: String
+    +addComment(c: Comment): void
+}
+
+class Comment {
+    -commentID: int
+    -content: String
+}
+
+class Tag {
+    -tagID: int
+    -name: String
+}
+
+class Item {
+    +itemID: int
+    +content: String
+    +flagForModeration(): void
+}
+
+class Badge {
+    -badgeID: int
+    -name: String
+    -description: String
+}
+
+' Inheritance (empty triangle)
+Member -|> User : inherits
+Moderator -|> User : inherits
+
+' Unidirectional Association (solid line with arrow)
+User --> Question : views, votes, and comments
+User --> Answer : adds answers
+User --> Comment : adds comments
+User --> Item : flags items
+User --> Badge : earns badges
+Member --> Question : posts questions
+Member --> Answer : answers questions
+Member --> Comment : adds comments to answers
+Member --> Tag : adds tags to questions
+Moderator --> Question : moderates questions
+
+' One-to-Many Relationship
+Question --> "0..*" Answer : contains
+Answer --> "0..*" Comment : contains
+
+' Many-to-Many Relationship (through Tag)
+Question --> "0..*" Tag : tags
+Tag --> "0..*" Question : tagged by
+
+@enduml
