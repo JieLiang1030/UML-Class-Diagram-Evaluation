@@ -1,6 +1,6 @@
 # Replication Package 
 
-This replication package contains the following materials for the paper: *Automatic Repair of Defective UML Class Diagrams Using Large Language Models*.
+This replication package contains the following materials for the paper: *UML Class Diagram Evaluation and Repair Strategies based on LLMs*.
 
 This package includes three case‑study folders: **OnlineMovie**, **ParkingLot**, and **StackOverflow**. Each case‑study folder contains two files and two sub‑folders, which are described below.
 
