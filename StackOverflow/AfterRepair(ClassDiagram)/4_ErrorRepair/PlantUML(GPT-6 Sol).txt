@@ -1,0 +1,180 @@
+@startuml
+title Stack Overflow — Class Diagram
+skinparam classAttributeIconSize 0
+
+abstract class User {
+  +userId: UUID
+  +searchQuestions(query: String): List<Question>
+  +viewQuestion(questionId: UUID): Question
+}
+
+class Guest
+
+class Member {
+  +displayName: String
+  +reputation: int
+  +postQuestion(title: String, body: String): Question
+  +answer(question: Question, body: String): Answer
+  +commentOn(post: Post, body: String): Comment
+  +upvote(post: Post): Vote
+  +flag(post: Post, reason: String): Flag
+  +voteToClose(question: Question): QuestionActionVote
+  +voteToDelete(question: Question): QuestionActionVote
+  +addBounty(question: Question, amount: int): Bounty
+  +addTag(question: Question, tag: Tag)
+}
+
+class Moderator {
+  +close(question: Question)
+  +reopen(question: Question)
+  +undelete(question: Question)
+}
+
+User <|-- Guest
+User <|-- Member
+Member <|-- Moderator
+
+abstract class Post {
+  +postId: UUID
+  +body: String
+  +createdAt: DateTime
+  +score: int
+}
+
+class Question {
+  +title: String
+  +status: QuestionStatus
+  +close()
+  +reopen()
+  +delete()
+  +undelete()
+}
+
+class Answer
+class Comment
+
+Post <|-- Question
+Post <|-- Answer
+Post <|-- Comment
+
+enum QuestionStatus {
+  OPEN
+  CLOSED
+  DELETED
+}
+
+Question ..> QuestionStatus : has status
+
+' 会员创建帖子，方向为 Member -> Post
+Member "1" --> "0..*" Post : authors
+
+' 问题拥有多个回答
+Question "1" *-- "0..*" Answer : answers
+
+' 帖子拥有多个评论
+Post "1" *-- "0..*" Comment : comments
+
+class Vote {
+  +voteId: UUID
+  +type: VoteType
+  +createdAt: DateTime
+}
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+' 会员发起投票，投票指向目标帖子
+Member "1" --> "0..*" Vote : casts
+Vote "0..*" --> "1" Post : targets
+Vote ..> VoteType : uses
+
+class Flag {
+  +flagId: UUID
+  +reason: String
+  +createdAt: DateTime
+  +status: FlagStatus
+}
+
+enum FlagStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+' 会员提交举报，举报指向目标帖子
+Member "1" --> "0..*" Flag : raises
+Flag "0..*" --> "1" Post : targets
+Flag ..> FlagStatus : has status
+
+class QuestionActionVote {
+  +voteId: UUID
+  +action: QuestionAction
+  +createdAt: DateTime
+}
+
+enum QuestionAction {
+  CLOSE
+  DELETE
+}
+
+' 会员发起问题操作投票
+Member "1" --> "0..*" QuestionActionVote : casts
+QuestionActionVote "0..*" --> "1" Question : targets
+QuestionActionVote ..> QuestionAction : uses
+
+class Bounty {
+  +bountyId: UUID
+  +amount: int
+  +expiresAt: DateTime
+}
+
+' 会员提供悬赏，问题接收悬赏
+Member "1" --> "0..*" Bounty : offers
+Question "1" --> "0..*" Bounty : receives
+
+class Tag {
+  +name: String
+}
+
+' 标签可被多个问题使用
+Question "0..*" --> "0..*" Tag : tagged with
+
+class Badge {
+  +name: String
+  +description: String
+}
+
+' 会员获得徽章
+Member "0..*" --> "0..*" Badge : earns
+
+class TagStatistics {
+  +mostFrequentlyUsed(limit: int): List<TagUsage>
+}
+
+class TagUsage {
+  +questionCount: int
+}
+
+TagStatistics ..> Question : counts tags on
+TagStatistics ..> TagUsage : returns
+TagUsage --> Tag : describes
+
+note right of Member
+  A member may add tags and bounties
+  only to questions they authored.
+end note
+
+note right of Answer
+  Answers may be added only while
+  the question is OPEN.
+end note
+
+note bottom of QuestionActionVote
+  Closing or deleting by member vote
+  occurs when the required threshold
+  is reached.
+end note
+
+@enduml
