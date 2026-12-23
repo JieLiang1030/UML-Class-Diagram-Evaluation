@@ -1,0 +1,176 @@
+@startuml
+title Stack Overflow — Revised Class Relationships
+skinparam classAttributeIconSize 0
+left to right direction
+
+abstract class User {
+  +userId: UUID
+  +searchQuestions(query: String): List<Question>
+  +viewQuestion(questionId: UUID): Question
+}
+
+class Guest
+
+class Member {
+  +displayName: String
+  +reputation: int
+  +postQuestion(title: String, body: String): Question
+  +answer(question: Question, body: String): Answer
+  +commentOn(post: CommentablePost, body: String): Comment
+  +upvote(post: Post): Vote
+  +flag(post: Post, reason: String): Flag
+  +voteToClose(question: Question): QuestionActionVote
+  +voteToDelete(question: Question): QuestionActionVote
+  +addBounty(question: Question, amount: int): Bounty
+  +addTag(question: Question, tag: Tag)
+}
+
+class Moderator {
+  +close(question: Question)
+  +reopen(question: Question)
+  +undelete(question: Question)
+}
+
+User <|-- Guest
+User <|-- Member
+Member <|-- Moderator
+
+abstract class Post {
+  +postId: UUID
+  +body: String
+  +createdAt: DateTime
+  +score: int
+}
+
+abstract class CommentablePost
+
+class Question {
+  +title: String
+  +status: QuestionStatus
+  +close()
+  +reopen()
+  +delete()
+  +undelete()
+}
+
+class Answer
+class Comment
+
+Post <|-- CommentablePost
+Post <|-- Comment
+CommentablePost <|-- Question
+CommentablePost <|-- Answer
+
+enum QuestionStatus {
+  OPEN
+  CLOSED
+  DELETED
+}
+
+' Persistent links: arrows point to objects directly reachable from a record.
+Post "0..*" --> "1" Member : author
+Answer "0..*" --> "1" Question : answers
+Comment "0..*" --> "1" CommentablePost : comments on
+
+enum VoteType {
+  UP
+  DOWN
+}
+
+class Vote {
+  +voteId: UUID
+  +type: VoteType
+  +createdAt: DateTime
+}
+
+Vote "0..*" --> "1" Member : cast by
+Vote "0..*" --> "1" Post : targets
+
+enum FlagStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+class Flag {
+  +flagId: UUID
+  +reason: String
+  +createdAt: DateTime
+  +status: FlagStatus
+}
+
+Flag "0..*" --> "1" Member : raised by
+Flag "0..*" --> "1" Post : targets
+
+enum QuestionAction {
+  CLOSE
+  DELETE
+}
+
+class QuestionActionVote {
+  +voteId: UUID
+  +action: QuestionAction
+  +createdAt: DateTime
+}
+
+QuestionActionVote "0..*" --> "1" Member : cast by
+QuestionActionVote "0..*" --> "1" Question : targets
+
+class Bounty {
+  +bountyId: UUID
+  +amount: int
+  +expiresAt: DateTime
+}
+
+Bounty "0..*" --> "1" Member : offered by
+Bounty "0..*" --> "1" Question : offered on
+
+class Tag {
+  +name: String
+}
+
+class Badge {
+  +name: String
+  +description: String
+}
+
+Question "0..*" --> "0..*" Tag : tagged with
+Member "0..*" --> "0..*" Badge : earned badges
+
+class TagStatistics {
+  +mostFrequentlyUsed(limit: int): List<TagUsage>
+}
+
+class TagUsage {
+  +questionCount: int
+}
+
+TagStatistics ..> Question : reads tag assignments
+TagStatistics ..> TagUsage : produces
+TagUsage "0..*" --> "1" Tag : counts usage of
+
+' Operational dependencies, not ownership relationships.
+User ..> Question : searches / views
+Moderator ..> Question : changes state
+
+note right of CommentablePost
+  Only questions and answers
+  can receive comments.
+end note
+
+note right of Bounty
+  The offering member must be
+  the question's author.
+end note
+
+note right of Question
+  Only an OPEN question accepts answers.
+  Closing/deletion by member vote requires
+  the applicable threshold.
+end note
+
+note bottom of Answer
+  A plain association avoids assuming that
+  deleting a question destroys its answers.
+end note
+@enduml
