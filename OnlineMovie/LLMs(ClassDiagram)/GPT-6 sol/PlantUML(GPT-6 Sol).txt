@@ -1,0 +1,187 @@
+@startuml
+title Online Movie Ticket Booking System
+skinparam classAttributeIconSize 0
+
+class City {
+  +name: String
+}
+
+class Cinema {
+  +cinemaId: UUID
+  +name: String
+  +address: String
+}
+
+class Hall {
+  +hallId: UUID
+  +name: String
+}
+
+class Seat {
+  +seatId: UUID
+  +row: String
+  +number: Integer
+  +type: String
+}
+
+class Movie {
+  +movieId: UUID
+  +title: String
+  +language: String
+  +genre: String
+  +releaseDate: Date
+  +durationMinutes: Integer
+}
+
+class Screening {
+  +screeningId: UUID
+  +startsAt: DateTime
+  +endsAt: DateTime
+  +basePrice: Money
+  +availableSeats(): List<ScreeningSeat>
+}
+
+class ScreeningSeat {
+  +screeningSeatId: UUID
+  +status: SeatStatus
+  +price: Money
+}
+
+enum SeatStatus {
+  AVAILABLE
+  RESERVED
+}
+
+class Customer {
+  +customerId: UUID
+  +name: String
+  +email: String
+  +phone: String
+}
+
+class MovieCatalog {
+  +listCities(): List<City>
+  +search(title, language, genre, releaseDate, cityName): List<Movie>
+  +findScreenings(movie, city): List<Screening>
+}
+
+class BookingService {
+  +getSeatMap(screening): List<ScreeningSeat>
+  +reserve(customer, screening, seats): Booking
+  +cancel(booking): void
+}
+
+class Booking {
+  +bookingId: UUID
+  +createdAt: DateTime
+  +status: BookingStatus
+  +totalAmount: Money
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+class Ticket {
+  +ticketId: UUID
+  +issuedAt: DateTime
+}
+
+abstract class Payment {
+  +paymentId: UUID
+  +amount: Money
+  +status: PaymentStatus
+  +pay(): Boolean
+}
+
+class CreditCardPayment {
+  +cardToken: String
+  +lastFourDigits: String
+}
+
+class CashPayment {
+  +receiptNumber: String
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+class Coupon {
+  +code: String
+  +discountAmount: Money
+  +expiresAt: DateTime
+  +isValid(): Boolean
+}
+
+class Notification {
+  +notificationId: UUID
+  +type: NotificationType
+  +message: String
+  +sentAt: DateTime
+}
+
+enum NotificationType {
+  NEW_MOVIE
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+}
+
+class NotificationService {
+  +notifyNewMovie(movie): void
+  +notifyBookingConfirmed(booking): void
+  +notifyBookingCancelled(booking): void
+}
+
+City "1" o-- "1..*" Cinema : contains
+Cinema "1" *-- "1..*" Hall : has
+Hall "1" *-- "1..*" Seat : contains
+Hall "1" -- "0..*" Screening : hosts
+Movie "1" -- "0..*" Screening : has showings
+Screening "1" *-- "1..*" ScreeningSeat : seat availability
+Seat "1" -- "0..*" ScreeningSeat : physical seat
+
+Customer "1" -- "0..*" Booking : makes
+Screening "1" -- "0..*" Booking : booked for
+Booking "1" *-- "1..*" Ticket : issues
+Ticket "1" --> "1" ScreeningSeat : reserves
+Booking "1" -- "0..1" Payment : paid by
+Booking "0..*" --> "0..1" Coupon : applies
+
+Payment <|-- CreditCardPayment
+Payment <|-- CashPayment
+
+Customer "1" -- "0..*" Notification : receives
+NotificationService ..> Notification : sends
+NotificationService ..> Movie
+NotificationService ..> Booking
+MovieCatalog ..> City
+MovieCatalog ..> Movie
+MovieCatalog ..> Screening
+BookingService ..> Booking
+BookingService ..> ScreeningSeat
+BookingService ..> NotificationService
+
+note right of Hall
+  A hall hosts at most one screening
+  at any given time; screening times
+  for the same hall must not overlap.
+end note
+
+note right of ScreeningSeat
+  UNIQUE(screeningId, seatId).
+  Status belongs to a screening-seat pair,
+  not to the physical seat.
+end note
+
+note bottom of BookingService
+  Reserve all selected AVAILABLE seats
+  atomically, or reserve none.
+  Cancellation releases their seats.
+end note
+@enduml
