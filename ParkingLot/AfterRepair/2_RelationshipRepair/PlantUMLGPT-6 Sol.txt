@@ -1,0 +1,206 @@
+@startuml
+title Parking Lot — Redesigned Class Relationships
+skinparam classAttributeIconSize 0
+
+class ParkingLot {
+  +name: String
+  +maxCapacity: int
+  +occupiedCount: int
+  +isFull(): boolean
+  +issueTicket(vehicle: Vehicle, entry: EntrancePanel): ParkingTicket
+  +releaseSpot(ticket: ParkingTicket): void
+}
+
+class ParkingFloor {
+  +floorNumber: int
+  +findFreeSpot(type: SpotType): ParkingSpot
+  +updateDisplay(): void
+}
+
+abstract class ParkingSpot {
+  +id: String
+  +type: SpotType
+  +occupied: boolean
+  +canFit(vehicle: Vehicle): boolean
+  +assign(vehicle: Vehicle): void
+  +vacate(): void
+}
+
+class CompactSpot
+class LargeSpot
+class HandicappedSpot
+class MotorcycleSpot
+class ElectricSpot
+
+ParkingSpot <|-- CompactSpot
+ParkingSpot <|-- LargeSpot
+ParkingSpot <|-- HandicappedSpot
+ParkingSpot <|-- MotorcycleSpot
+ParkingSpot <|-- ElectricSpot
+
+enum SpotType {
+  COMPACT
+  LARGE
+  HANDICAPPED
+  MOTORCYCLE
+  ELECTRIC
+}
+
+abstract class Vehicle {
+  +licensePlate: String
+}
+class Car
+class Truck
+class Van
+class Motorcycle
+class ElectricCar
+
+Vehicle <|-- Car
+Vehicle <|-- Truck
+Vehicle <|-- Van
+Vehicle <|-- Motorcycle
+Car <|-- ElectricCar
+
+class Customer
+
+class ParkingTicket {
+  +number: String
+  +issuedAt: DateTime
+  +paidAt: DateTime
+  +status: TicketStatus
+  +isPaid(): boolean
+}
+enum TicketStatus {
+  ACTIVE
+  PAID
+  CLOSED
+}
+
+class EntrancePanel {
+  +id: String
+  +displayMessage: String
+  +issueTicket(vehicle: Vehicle): ParkingTicket
+  +showFullMessage(): void
+}
+
+class ExitPanel {
+  +id: String
+  +calculateFee(ticket: ParkingTicket): Money
+  +pay(ticket: ParkingTicket, method: PaymentMethod): Payment
+  +validateExit(ticket: ParkingTicket): boolean
+}
+
+class ParkingAttendant {
+  +employeeId: String
+  +acceptPayment(ticket: ParkingTicket, method: PaymentMethod): Payment
+}
+
+class CustomerInfoPortal {
+  +id: String
+  +calculateFee(ticket: ParkingTicket): Money
+  +pay(ticket: ParkingTicket, method: PaymentMethod): Payment
+}
+
+class ParkingDisplayBoard {
+  +showFreeSpotsByType(): void
+  +showFullMessage(): void
+}
+
+class ElectricPanel {
+  +id: String
+  +startCharging(vehicle: ElectricCar): ChargingSession
+  +payForCharging(session: ChargingSession, method: PaymentMethod): Payment
+}
+
+class ChargingSession {
+  +startedAt: DateTime
+  +endedAt: DateTime
+  +amountDue: Money
+}
+
+class Payment {
+  +id: String
+  +amount: Money
+  +paidAt: DateTime
+  +status: PaymentStatus
+}
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+interface PaymentMethod {
+  +pay(amount: Money): boolean
+}
+class CashPayment
+class CreditCardPayment
+PaymentMethod <|.. CashPayment
+PaymentMethod <|.. CreditCardPayment
+
+class PaymentService {
+  +payTicket(ticket: ParkingTicket, method: PaymentMethod): Payment
+  +payCharging(session: ChargingSession, method: PaymentMethod): Payment
+}
+
+interface ParkingFeePolicy {
+  +calculate(issuedAt: DateTime, paidAt: DateTime): Money
+}
+class TieredHourlyFeePolicy {
+  +firstHourRate: Money = 4.00
+  +secondAndThirdHourRate: Money = 3.50
+  +subsequentHourRate: Money = 2.50
+  +calculate(issuedAt: DateTime, paidAt: DateTime): Money
+}
+ParkingFeePolicy <|.. TieredHourlyFeePolicy
+
+' Ownership: diamond at the whole; arrow toward its parts.
+ParkingLot "1" *--> "1..*" ParkingFloor
+ParkingLot "1" *--> "1..*" EntrancePanel
+ParkingLot "1" *--> "1..*" ExitPanel
+ParkingFloor "1" *--> "1..*" ParkingSpot
+ParkingFloor "1" *--> "1" ParkingDisplayBoard
+ParkingFloor "1" *--> "1..*" CustomerInfoPortal
+ElectricSpot "1" *--> "1" ElectricPanel
+
+' Retained links: arrows show the direction of navigation.
+ParkingLot "1" --> "0..*" ParkingAttendant : employs
+ParkingLot "1" --> "1" PaymentService : uses
+Customer "1" --> "0..*" ParkingTicket : holds
+ParkingTicket "1" --> "1" Vehicle : identifies
+ParkingTicket "1" --> "1" ParkingSpot : assigned to
+ParkingTicket "1" --> "1" EntrancePanel : issued at
+ParkingTicket "1" --> "0..*" Payment : parking payments
+ElectricPanel "1" --> "0..*" ChargingSession : starts
+ChargingSession "1" --> "1" ElectricCar : charges
+ChargingSession "1" --> "0..*" Payment : charging payments
+PaymentService "1" --> "1" ParkingFeePolicy : pricing rule
+
+' Temporary use/calls: dashed arrow points to the supplier.
+EntrancePanel ..> ParkingLot : requests ticket
+ExitPanel ..> ParkingLot : releases spot
+ExitPanel ..> PaymentService : requests payment
+ParkingAttendant ..> PaymentService : requests payment
+CustomerInfoPortal ..> PaymentService : requests payment
+ElectricPanel ..> PaymentService : requests payment
+PaymentService ..> PaymentMethod : executes payment
+PaymentService ..> Payment : creates / records
+
+note right of ParkingLot
+  Admit vehicles atomically only while below capacity.
+  On reaching capacity, notify entrance panels and
+  the ground-floor display board.
+end note
+
+note right of ExitPanel
+  A successfully paid ticket can exit without
+  paying again, including if paid at an info portal.
+end note
+
+note right of TieredHourlyFeePolicy
+  Per started hour:
+  hour 1: $4.00
+  hours 2–3: $3.50 each
+  hour 4 onward: $2.50 each
+end note
+@enduml
