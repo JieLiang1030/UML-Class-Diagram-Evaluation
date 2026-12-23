@@ -1,0 +1,215 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Soc Learning Platform - Class Diagram
+
+' ------------------------
+' Abstract User
+' ------------------------
+abstract class User {
+
+- userId : Long
+- name : String
+- email : String
+
+- register()
+- login()
+}
+
+' ------------------------
+' Specialized Users
+' ------------------------
+class Student {
+
+- studentId : Long
+
+- viewTaskCompletionStatus()
+}
+
+class Teacher {
+
+- teacherId : Long
+- institutionAffiliation : String
+- academicDiscipline : String
+
+- createCourse()
+- viewClassProgress()
+}
+
+class PublicUser
+
+class Administrator {
+
+- adminId : Long
+
+- manageBulletin()
+- manageNews()
+}
+
+User <|-- Student
+User <|-- Teacher
+User <|-- PublicUser
+User <|-- Administrator
+
+' ------------------------
+' School
+' ------------------------
+class School {
+
+- schoolId : Long
+- name : String
+- address : String
+}
+
+' An instructor is affiliated with exactly one School.
+' A School can have many teachers.
+School "1" -- "0..*" Teacher : employs
+
+' ------------------------
+' ClassGroup
+' ------------------------
+class ClassGroup {
+
+- classId : Long
+- className : String
+- bindingCode : String
+
+- addStudent(s: Student)
+- importStudentList(listOfStudents)
+}
+
+' A teacher can manage multiple ClassGroups, but each ClassGroup is owned by exactly one teacher.
+Teacher "1" -- "0..*" ClassGroup : manages
+
+' Each ClassGroup can hold multiple Students.
+' Each Student belongs to exactly one ClassGroup.
+' (Consolidated into a single association to avoid circular references)
+ClassGroup "1" -- "0..*" Student : has
+
+' ------------------------
+' Courses (Public and Private)
+' ------------------------
+' 【修复点】去掉空的 <<>>，或者写成 <<Entity>>
+class Course {
+
+- courseId : Long
+- title : String
+- description : String
+
+- addChapter(chapter: Chapter)
+- assignSchool(school: School)
+}
+
+' A Teacher can create multiple Courses; each Course has exactly one Teacher creator.
+Teacher "1" --> "0..*" Course : creates
+
+' A School can offer multiple Courses; each Course is offered by one School.
+School "1" --> "0..*" Course : offers
+
+class PublicCourse {
+
+- numberOfSessions : int
+- currentSessionPeriod : int
+- participantCount : int
+
+- enroll(user: User)
+}
+
+class PrivateCourse {
+
+- enroll(student: Student)
+}
+
+Course <|-- PublicCourse
+Course <|-- PrivateCourse
+
+' PrivateCourse is accessible by exactly one ClassGroup,
+' but a ClassGroup may have multiple private courses.
+PrivateCourse --> "1" ClassGroup : "accessibleOnlyTo"
+
+' ------------------------
+' Course Packages
+' ------------------------
+class CoursePackage {
+
+- packageId : Long
+- packageName : String
+- description : String
+
+- awardCertificate(user: Student)
+}
+
+' A CoursePackage can include multiple PublicCourses,
+' and a PublicCourse can be part of multiple CoursePackages.
+CoursePackage "0..*" -- "0..*" PublicCourse : includes
+
+' ------------------------
+' Chapter and Resource
+' ------------------------
+class Chapter {
+
+- chapterId : Long
+- title : String
+}
+
+Course "1" -- "0..*" Chapter : consistsOf
+
+' Each Chapter can have multiple Resources.
+' 【修复点】去掉 Resource 后面空的 <<>>
+class Resource {
+
+- resourceId : Long
+- resourceTitle : String
+- isTaskPoint : boolean
+}
+
+Chapter "1" -- "0..*" Resource : has
+
+' Specialized Resource Types
+class Presentation
+class Video {
+
+- numberOfSegments : int
+}
+class Image
+
+Resource <|-- Presentation
+Resource <|-- Video
+Resource <|-- Image
+
+' ------------------------
+' Task Completion Tracking
+' ------------------------
+class ResourceCompletion {
+
+- completionDate : Date
+- isCompleted : boolean
+}
+
+' Many-to-many relationship between Student and Resource,
+' with ResourceCompletion as the association class.
+Student "1" -- "0..*" ResourceCompletion
+Resource "1" -- "0..*" ResourceCompletion
+
+' ------------------------
+' Bulletin and News (Admin updates)
+' ------------------------
+class Bulletin {
+
+- bulletinId : Long
+- title : String
+- content : String
+- createdDate : Date
+}
+
+class News {
+
+- newsId : Long
+- title : String
+- content : String
+- publishedDate : Date
+}
+
+Administrator "1" -- "0..*" Bulletin : manages
+Administrator "1" -- "0..*" News : manages
+
+@enduml

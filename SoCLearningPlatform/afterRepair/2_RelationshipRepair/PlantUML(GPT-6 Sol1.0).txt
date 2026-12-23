@@ -1,0 +1,237 @@
+@startuml
+title SoC Learning Platform — Revised Class Relationships
+
+skinparam classAttributeIconSize 0
+skinparam classFontColor #2D2F92
+skinparam classBorderColor #333399
+skinparam classBackgroundColor #F8FAFF
+skinparam arrowColor #333399
+hide empty methods
+
+' ========================
+' Users
+' ========================
+abstract class User {
+  - userId : Long
+  - name : String
+  - email : String
+  + register()
+  + login()
+}
+
+class Student {
+  - studentId : Long
+  - realNameVerified : Boolean
+  + viewTaskCompletionStatus()
+}
+
+class Teacher {
+  - teacherId : Long
+  - institutionAffiliation : String
+  - academicDiscipline : String
+  - identifyingInformation : String
+  - approvalStatus : ApprovalStatus
+  + createCourse()
+  + viewClassProgress()
+}
+
+class PublicUser
+
+class Administrator {
+  - adminId : Long
+  + reviewTeacher()
+  + manageBulletin()
+  + manageNews()
+}
+
+enum ApprovalStatus {
+  Pending
+  Approved
+  Rejected
+}
+
+User <|-- Student
+User <|-- Teacher
+User <|-- PublicUser
+User <|-- Administrator
+
+' Reviewing a teacher is an action, not necessarily a stored link.
+Administrator ..> Teacher : reviews application
+
+' ========================
+' Schools, courses, classes
+' ========================
+class School {
+  - schoolId : Long
+  - name : String
+  - address : String
+}
+
+abstract class Course {
+  - courseId : Long
+  - title : String
+  - description : String
+  + addChapter(chapter : Chapter)
+}
+
+class PublicCourse {
+  - numberOfSessions : int
+  - currentSessionPeriod : String
+  - /participantCount : int
+}
+
+class PrivateCourse
+
+Course <|-- PublicCourse
+Course <|-- PrivateCourse
+
+Teacher "0..*" --> "1" School : affiliated with
+Course "0..*" --> "1" Teacher : created by
+Course "0..*" --> "1" School : offered by
+
+class ClassGroup {
+  - classId : Long
+  - className : String
+  - bindingCode : String
+  + addStudent(student : Student)
+  + importStudentList()
+}
+
+class ClassRosterEntry {
+  - studentIdentifier : String
+  - studentName : String
+  - importedAt : Date
+}
+
+' A class group belongs to one course; its roster entries belong to it.
+Course "1" *-- "0..*" ClassGroup : has
+ClassGroup "0..*" --> "1" School : associated with
+ClassGroup "1" *-- "0..*" ClassRosterEntry : imported roster
+
+' Each student is bound to at most one class group.
+Student "0..*" --> "0..1" ClassGroup : bound to
+
+note right of Teacher
+  Only approved teachers may create courses.
+end note
+
+note right of ClassGroup
+  Binding requires real-name verification
+  and a valid binding code.
+
+  The class group's school must match
+  its course's school.
+end note
+
+note right of PrivateCourse
+  Only students bound to a class group
+  under this course may access it.
+end note
+
+' ========================
+' Chapters and resources
+' ========================
+class Chapter {
+  - chapterId : Long
+  - title : String
+}
+
+abstract class Resource {
+  - resourceId : Long
+  - resourceTitle : String
+  - isTaskPoint : Boolean
+}
+
+class Presentation
+class Video
+class Image
+
+class VideoSegment {
+  - segmentNumber : int
+  - fileUrl : String
+}
+
+Course "1" *-- "1..*" Chapter : contains
+Chapter "1" *-- "0..*" Resource : contains
+
+Resource <|-- Presentation
+Resource <|-- Video
+Resource <|-- Image
+
+Video "1" *-- "1..*" VideoSegment : uploaded as
+
+' ========================
+' Enrollment and progress
+' ========================
+class CourseEnrollment {
+  - enrolledAt : Date
+  - completedAt : Date
+}
+
+class ResourceCompletion {
+  - completionDate : Date
+  - isCompleted : Boolean
+}
+
+CourseEnrollment "0..*" --> "1" User : learner
+CourseEnrollment "0..*" --> "1" Course : course
+CourseEnrollment "1" *-- "0..*" ResourceCompletion : progress
+ResourceCompletion "0..*" --> "1" Resource : task point
+
+note right of CourseEnrollment
+  Public courses accept any User.
+  Private courses accept only eligible
+  Students bound to a class under the course.
+end note
+
+note right of ResourceCompletion
+  The referenced resource must belong to
+  the enrolled course and be a task point.
+end note
+
+' ========================
+' Packages and certificates
+' ========================
+class CoursePackage {
+  - packageId : Long
+  - packageName : String
+  - description : String
+}
+
+class Certificate {
+  - certificateId : Long
+  - issuedAt : Date
+}
+
+' Courses remain independent and can appear in multiple packages.
+CoursePackage "0..*" -- "1..*" PublicCourse : includes
+
+Certificate "0..*" --> "1" User : awarded to
+Certificate "0..*" --> "1" CoursePackage : certifies
+
+note right of Certificate
+  Issued only after the user completes
+  every course in the package.
+end note
+
+' ========================
+' Administrator-maintained content
+' ========================
+class Bulletin {
+  - bulletinId : Long
+  - title : String
+  - content : String
+  - createdDate : Date
+}
+
+class News {
+  - newsId : Long
+  - title : String
+  - content : String
+  - publishedDate : Date
+}
+
+Administrator ..> Bulletin : updates / maintains
+Administrator ..> News : updates / maintains
+
+@enduml

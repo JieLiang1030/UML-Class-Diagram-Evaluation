@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PlantUML -> Eclipse UML 2.5 XMI conversion: SoC Learning Platform -->
+<uml:Model xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML" xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmi:version="20131001" xmi:id="id-0001" name="SoCLearningPlatform">
+  <uml:package name="PrimitiveTypes" xmi:id="id-0002">
+    <uml:primitiveType name="Long" xmi:id="id-0003"/>
+    <uml:primitiveType name="String" xmi:id="id-0004"/>
+    <uml:primitiveType name="Integer" xmi:id="id-0005"/>
+    <uml:primitiveType name="Boolean" xmi:id="id-0006"/>
+    <uml:primitiveType name="Date" xmi:id="id-0007"/>
+    <uml:primitiveType name="File" xmi:id="id-0008"/>
+  </uml:package>
+  <uml:enumeration name="UserType" xmi:id="id-0009">
+    <uml:ownedLiteral name="STUDENT" xmi:id="id-0010"/>
+    <uml:ownedLiteral name="TEACHER" xmi:id="id-0011"/>
+    <uml:ownedLiteral name="PUBLIC" xmi:id="id-0012"/>
+    <uml:ownedLiteral name="ADMIN" xmi:id="id-0013"/>
+  </uml:enumeration>
+  <uml:enumeration name="ResourceType" xmi:id="id-0014">
+    <uml:ownedLiteral name="PRESENTATION" xmi:id="id-0015"/>
+    <uml:ownedLiteral name="VIDEO" xmi:id="id-0016"/>
+    <uml:ownedLiteral name="IMAGE" xmi:id="id-0017"/>
+  </uml:enumeration>
+  <uml:enumeration name="CourseType" xmi:id="id-0018">
+    <uml:ownedLiteral name="PUBLIC" xmi:id="id-0019"/>
+    <uml:ownedLiteral name="PRIVATE" xmi:id="id-0020"/>
+  </uml:enumeration>
+  <uml:ownedMember xmi:type="uml:Class" name="User" xmi:id="id-0021">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0022" type="id-0003"/>
+    <uml:ownedAttribute name="name" visibility="private" xmi:id="id-0023" type="id-0004"/>
+    <uml:ownedAttribute name="email" visibility="private" xmi:id="id-0024" type="id-0004"/>
+    <uml:ownedAttribute name="password" visibility="private" xmi:id="id-0025" type="id-0004"/>
+    <uml:ownedAttribute name="type" visibility="private" xmi:id="id-0026" type="id-0009"/>
+    <uml:ownedOperation name="register" xmi:id="id-0027"/>
+    <uml:ownedOperation name="login" xmi:id="id-0028"/>
+    <uml:ownedOperation name="viewProfile" xmi:id="id-0029"/>
+    <uml:ownedOperation name="updateProfile" xmi:id="id-0030"/>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Teacher" xmi:id="id-0031">
+    <uml:ownedAttribute name="institution" visibility="private" xmi:id="id-0032" type="id-0004"/>
+    <uml:ownedAttribute name="academicDiscipline" visibility="private" xmi:id="id-0033" type="id-0004"/>
+    <uml:ownedAttribute name="isApproved" visibility="private" xmi:id="id-0034" type="id-0006"/>
+    <uml:ownedOperation name="applyForApproval" xmi:id="id-0035"/>
+    <uml:ownedOperation name="createCourse" xmi:id="id-0036">
+      <uml:ownedParameter name="title" direction="in" xmi:id="id-0037" type="id-0004"/>
+      <uml:ownedParameter name="type" direction="in" xmi:id="id-0038" type="id-0018"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="createClass" xmi:id="id-0039">
+      <uml:ownedParameter name="course" direction="in" xmi:id="id-0040" type="id-0072"/>
+      <uml:ownedParameter name="className" direction="in" xmi:id="id-0041" type="id-0004"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="generateBindingCode" xmi:id="id-0042"/>
+    <uml:ownedOperation name="uploadResource" xmi:id="id-0043">
+      <uml:ownedParameter name="chapter" direction="in" xmi:id="id-0044" type="id-0086"/>
+      <uml:ownedParameter name="resource" direction="in" xmi:id="id-0045" type="id-0095"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="viewClassProgress" xmi:id="id-0046">
+      <uml:ownedParameter name="class" direction="in" xmi:id="id-0047" type="id-0132"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="approveStudent" xmi:id="id-0048">
+      <uml:ownedParameter name="student" direction="in" xmi:id="id-0049" type="id-0050"/>
+    </uml:ownedOperation>
+    <uml:generalization general="id-0021" xmi:id="id-0168"/>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Student" xmi:id="id-0050">
+    <uml:ownedAttribute name="isVerified" visibility="private" xmi:id="id-0051" type="id-0006"/>
+    <uml:ownedOperation name="verifyRealName" xmi:id="id-0052"/>
+    <uml:ownedOperation name="joinClass" xmi:id="id-0053">
+      <uml:ownedParameter name="bindingCode" direction="in" xmi:id="id-0054" type="id-0004"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="viewOwnProgress" xmi:id="id-0055"/>
+    <uml:ownedOperation name="completeTask" xmi:id="id-0056">
+      <uml:ownedParameter name="resource" direction="in" xmi:id="id-0057" type="id-0095"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="enrollCourse" xmi:id="id-0058">
+      <uml:ownedParameter name="course" direction="in" xmi:id="id-0059" type="id-0072"/>
+    </uml:ownedOperation>
+    <uml:generalization general="id-0021" xmi:id="id-0169"/>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Admin" xmi:id="id-0060">
+    <uml:ownedOperation name="approveTeacher" xmi:id="id-0061">
+      <uml:ownedParameter name="teacher" direction="in" xmi:id="id-0062" type="id-0031"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="updateBulletin" xmi:id="id-0063">
+      <uml:ownedParameter name="id" direction="in" xmi:id="id-0064" type="id-0003"/>
+      <uml:ownedParameter name="content" direction="in" xmi:id="id-0065" type="id-0004"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="publishNews" xmi:id="id-0066">
+      <uml:ownedParameter name="title" direction="in" xmi:id="id-0067" type="id-0004"/>
+      <uml:ownedParameter name="content" direction="in" xmi:id="id-0068" type="id-0004"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="removeContent" xmi:id="id-0069">
+      <uml:ownedParameter name="contentId" direction="in" xmi:id="id-0070" type="id-0003"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="manageCoursePackage" xmi:id="id-0071"/>
+    <uml:generalization general="id-0021" xmi:id="id-0170"/>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Course" xmi:id="id-0072">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0073" type="id-0003"/>
+    <uml:ownedAttribute name="title" visibility="private" xmi:id="id-0074" type="id-0004"/>
+    <uml:ownedAttribute name="description" visibility="private" xmi:id="id-0075" type="id-0004"/>
+    <uml:ownedAttribute name="type" visibility="private" xmi:id="id-0076" type="id-0018"/>
+    <uml:ownedAttribute name="sessionCount" visibility="private" xmi:id="id-0077" type="id-0005"/>
+    <uml:ownedAttribute name="currentSession" visibility="private" xmi:id="id-0078" type="id-0004"/>
+    <uml:ownedAttribute name="participantCount" visibility="private" xmi:id="id-0079" type="id-0005"/>
+    <uml:ownedOperation name="addChapter" xmi:id="id-0080">
+      <uml:ownedParameter name="title" direction="in" xmi:id="id-0081" type="id-0004"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="updateSessionInfo" xmi:id="id-0082"/>
+    <uml:ownedOperation name="incrementParticipants" xmi:id="id-0083"/>
+    <uml:ownedOperation name="setVisibility" xmi:id="id-0084">
+      <uml:ownedParameter name="isPublic" direction="in" xmi:id="id-0085" type="id-0006"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Chapter" xmi:id="id-0086">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0087" type="id-0003"/>
+    <uml:ownedAttribute name="title" visibility="private" xmi:id="id-0088" type="id-0004"/>
+    <uml:ownedAttribute name="order" visibility="private" xmi:id="id-0089" type="id-0005"/>
+    <uml:ownedOperation name="reorderResources" xmi:id="id-0090"/>
+    <uml:ownedOperation name="addResource" xmi:id="id-0091">
+      <uml:ownedParameter name="resource" direction="in" xmi:id="id-0092" type="id-0095"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="removeResource" xmi:id="id-0093">
+      <uml:ownedParameter name="resourceId" direction="in" xmi:id="id-0094" type="id-0003"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Resource" xmi:id="id-0095">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0096" type="id-0003"/>
+    <uml:ownedAttribute name="name" visibility="private" xmi:id="id-0097" type="id-0004"/>
+    <uml:ownedAttribute name="type" visibility="private" xmi:id="id-0098" type="id-0014"/>
+    <uml:ownedAttribute name="isTaskPoint" visibility="private" xmi:id="id-0099" type="id-0006"/>
+    <uml:ownedAttribute name="url" visibility="private" xmi:id="id-0100" type="id-0004"/>
+    <uml:ownedOperation name="markAsTaskPoint" xmi:id="id-0101"/>
+    <uml:ownedOperation name="uploadVideoSegment" xmi:id="id-0102">
+      <uml:ownedParameter name="segment" direction="in" xmi:id="id-0103" type="id-0106"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="updateContent" xmi:id="id-0104">
+      <uml:ownedParameter name="content" direction="in" xmi:id="id-0105" type="id-0004"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="VideoSegment" xmi:id="id-0106">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0107" type="id-0003"/>
+    <uml:ownedAttribute name="segmentNumber" visibility="private" xmi:id="id-0108" type="id-0005"/>
+    <uml:ownedAttribute name="url" visibility="private" xmi:id="id-0109" type="id-0004"/>
+    <uml:ownedOperation name="upload" xmi:id="id-0110"/>
+    <uml:ownedOperation name="reorder" xmi:id="id-0111">
+      <uml:ownedParameter name="position" direction="in" xmi:id="id-0112" type="id-0005"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="CoursePackage" xmi:id="id-0113">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0114" type="id-0003"/>
+    <uml:ownedAttribute name="name" visibility="private" xmi:id="id-0115" type="id-0004"/>
+    <uml:ownedAttribute name="description" visibility="private" xmi:id="id-0116" type="id-0004"/>
+    <uml:ownedOperation name="addCourse" xmi:id="id-0117">
+      <uml:ownedParameter name="course" direction="in" xmi:id="id-0118" type="id-0072"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="removeCourse" xmi:id="id-0119">
+      <uml:ownedParameter name="courseId" direction="in" xmi:id="id-0120" type="id-0003"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="generateCertificate" xmi:id="id-0121">
+      <uml:ownedParameter name="user" direction="in" xmi:id="id-0122" type="id-0021"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="checkCompletion" xmi:id="id-0123">
+      <uml:ownedParameter name="user" direction="in" xmi:id="id-0124" type="id-0021"/>
+      <uml:ownedParameter direction="return" xmi:id="id-0125" type="id-0006"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Certificate" xmi:id="id-0126">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0127" type="id-0003"/>
+    <uml:ownedAttribute name="issueDate" visibility="private" xmi:id="id-0128" type="id-0007"/>
+    <uml:ownedOperation name="validate" xmi:id="id-0129"/>
+    <uml:ownedOperation name="revoke" xmi:id="id-0130"/>
+    <uml:ownedOperation name="generatePDF" xmi:id="id-0131"/>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Class" xmi:id="id-0132">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0133" type="id-0003"/>
+    <uml:ownedAttribute name="bindingCode" visibility="private" xmi:id="id-0134" type="id-0004"/>
+    <uml:ownedAttribute name="school" visibility="private" xmi:id="id-0135" type="id-0004"/>
+    <uml:ownedOperation name="importStudentList" xmi:id="id-0136">
+      <uml:ownedParameter name="file" direction="in" xmi:id="id-0137" type="id-0008"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="addStudent" xmi:id="id-0138">
+      <uml:ownedParameter name="student" direction="in" xmi:id="id-0139" type="id-0050"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="removeStudent" xmi:id="id-0140">
+      <uml:ownedParameter name="studentId" direction="in" xmi:id="id-0141" type="id-0003"/>
+    </uml:ownedOperation>
+    <uml:ownedOperation name="regenerateBindingCode" xmi:id="id-0142"/>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="Bulletin" xmi:id="id-0143">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0144" type="id-0003"/>
+    <uml:ownedAttribute name="title" visibility="private" xmi:id="id-0145" type="id-0004"/>
+    <uml:ownedAttribute name="content" visibility="private" xmi:id="id-0146" type="id-0004"/>
+    <uml:ownedAttribute name="publishDate" visibility="private" xmi:id="id-0147" type="id-0007"/>
+    <uml:ownedOperation name="publish" xmi:id="id-0148"/>
+    <uml:ownedOperation name="archive" xmi:id="id-0149"/>
+    <uml:ownedOperation name="updateContent" xmi:id="id-0150">
+      <uml:ownedParameter name="content" direction="in" xmi:id="id-0151" type="id-0004"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="News" xmi:id="id-0152">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0153" type="id-0003"/>
+    <uml:ownedAttribute name="title" visibility="private" xmi:id="id-0154" type="id-0004"/>
+    <uml:ownedAttribute name="content" visibility="private" xmi:id="id-0155" type="id-0004"/>
+    <uml:ownedAttribute name="publishDate" visibility="private" xmi:id="id-0156" type="id-0007"/>
+    <uml:ownedOperation name="publish" xmi:id="id-0157"/>
+    <uml:ownedOperation name="archive" xmi:id="id-0158"/>
+    <uml:ownedOperation name="updateContent" xmi:id="id-0159">
+      <uml:ownedParameter name="content" direction="in" xmi:id="id-0160" type="id-0004"/>
+    </uml:ownedOperation>
+  </uml:ownedMember>
+  <uml:ownedMember xmi:type="uml:Class" name="TaskCompletion" xmi:id="id-0161">
+    <uml:ownedAttribute name="id" visibility="private" xmi:id="id-0162" type="id-0003"/>
+    <uml:ownedAttribute name="isCompleted" visibility="private" xmi:id="id-0163" type="id-0006"/>
+    <uml:ownedAttribute name="completionDate" visibility="private" xmi:id="id-0164" type="id-0007"/>
+    <uml:ownedOperation name="markComplete" xmi:id="id-0165"/>
+    <uml:ownedOperation name="resetCompletion" xmi:id="id-0166"/>
+    <uml:ownedOperation name="notifyTeacher" xmi:id="id-0167"/>
+  </uml:ownedMember>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Teacher_CreatesCourse" xmi:id="id-0171">
+    <uml:ownedEnd xmi:type="uml:Property" name="creates" type="id-0072" association="id-0171" xmi:id="id-0172" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="teachers" type="id-0031" association="id-0171" xmi:id="id-0173" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Course_ContainsChapter" xmi:id="id-0174">
+    <uml:ownedEnd xmi:type="uml:Property" name="contains" type="id-0086" association="id-0174" xmi:id="id-0175" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="courses" type="id-0072" association="id-0174" xmi:id="id-0176" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Chapter_HasResource" xmi:id="id-0177">
+    <uml:ownedEnd xmi:type="uml:Property" name="has" type="id-0095" association="id-0177" xmi:id="id-0178" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="chapters" type="id-0086" association="id-0177" xmi:id="id-0179" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Resource_SegmentedInto" xmi:id="id-0180">
+    <uml:ownedEnd xmi:type="uml:Property" name="segmentedInto" type="id-0106" association="id-0180" xmi:id="id-0181" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="resources" type="id-0095" association="id-0180" xmi:id="id-0182"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Resource_TracksCompletion" xmi:id="id-0183">
+    <uml:ownedEnd xmi:type="uml:Property" name="tracks" type="id-0161" association="id-0183" xmi:id="id-0184"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="resources" type="id-0095" association="id-0183" xmi:id="id-0185"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Student_CompletesTask" xmi:id="id-0186">
+    <uml:ownedEnd xmi:type="uml:Property" name="completes" type="id-0161" association="id-0186" xmi:id="id-0187"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="students" type="id-0050" association="id-0186" xmi:id="id-0188"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Package_AggregatesCourse" xmi:id="id-0189">
+    <uml:ownedEnd xmi:type="uml:Property" name="aggregates" type="id-0072" association="id-0189" xmi:id="id-0190" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="coursePackages" type="id-0113" association="id-0189" xmi:id="id-0191" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Package_IssuesCertificate" xmi:id="id-0192">
+    <uml:ownedEnd xmi:type="uml:Property" name="issues" type="id-0126" association="id-0192" xmi:id="id-0193"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="coursePackages" type="id-0113" association="id-0192" xmi:id="id-0194"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Certificate_AwardedTo" xmi:id="id-0195">
+    <uml:ownedEnd xmi:type="uml:Property" name="awardedTo" type="id-0021" association="id-0195" xmi:id="id-0196"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="certificates" type="id-0126" association="id-0195" xmi:id="id-0197"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Teacher_ManagesClass" xmi:id="id-0198">
+    <uml:ownedEnd xmi:type="uml:Property" name="manages" type="id-0132" association="id-0198" xmi:id="id-0199" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="teachers" type="id-0031" association="id-0198" xmi:id="id-0200" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Class_ContainsStudent" xmi:id="id-0201">
+    <uml:ownedEnd xmi:type="uml:Property" name="contains" type="id-0050" association="id-0201" xmi:id="id-0202" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="classs" type="id-0132" association="id-0201" xmi:id="id-0203" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Course_AssociatedWithClass" xmi:id="id-0204">
+    <uml:ownedEnd xmi:type="uml:Property" name="associatedWith" type="id-0132" association="id-0204" xmi:id="id-0205" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="courses" type="id-0072" association="id-0204" xmi:id="id-0206" lowerValue="1" upperValue="1"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Admin_MaintainsBulletin" xmi:id="id-0207">
+    <uml:ownedEnd xmi:type="uml:Property" name="maintains" type="id-0143" association="id-0207" xmi:id="id-0208" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="admins" type="id-0060" association="id-0207" xmi:id="id-0209"/>
+  </uml:packagedElement>
+  <uml:packagedElement xmi:type="uml:Association" name="A_Admin_MaintainsNews" xmi:id="id-0210">
+    <uml:ownedEnd xmi:type="uml:Property" name="maintains" type="id-0152" association="id-0210" xmi:id="id-0211" lowerValue="0" upperValue="*"/>
+    <uml:ownedEnd xmi:type="uml:Property" name="admins" type="id-0060" association="id-0210" xmi:id="id-0212"/>
+  </uml:packagedElement>
+  <uml:ownedComment body="PUBLIC courses track:&#10;- sessionCount&#10;- currentSession&#10;- participantCount" xmi:id="id-0213">
+    <uml:annotatedElement xmi:idref="id-0072"/>
+  </uml:ownedComment>
+  <uml:ownedComment body="Binding process:&#10;1. Teacher provides binding code&#10;2. Students verify real name&#10;3. Students bind to class" xmi:id="id-0214">
+    <uml:annotatedElement xmi:idref="id-0132"/>
+  </uml:ownedComment>
+  <uml:ownedComment body="Awarded when user completes&#10;all courses in a package" xmi:id="id-0215">
+    <uml:annotatedElement xmi:idref="id-0126"/>
+  </uml:ownedComment>
+  <uml:ownedComment body="Designatable as task points&#10;with completion tracking" xmi:id="id-0216">
+    <uml:annotatedElement xmi:idref="id-0095"/>
+  </uml:ownedComment>
+</uml:Model>

@@ -1,0 +1,212 @@
+@startuml ExpertClassDiagram
+skinparam classAttributeIconSize 0
+
+' ========== 用户体系 ==========
+class User {
+  - userId: String
+  - phone: String
+  - password: String
+  - realName: String
+  - isCertification: Integer
+  - isDeleted: Integer
+  + login(): bool
+  + updatePassword(): bool
+  + markDeleted(): bool
+  + isTeacher(): bool
+}
+
+class Admin
+class Teacher {
+  - workId: String
+  - schoolId: String
+  - subject: String
+  - teachDomain: String
+  - resume: String
+}
+class SocialUser {
+  - education: String
+}
+class Student {
+  - stuId: String
+  - schoolId: String
+  - classId: String
+}
+
+class Certificate {
+  - certId: String
+  - certNumber: String
+  - certTime: DateTime
+}
+
+' ========== 内容发布 ==========
+class Announcement {
+  - annId: String
+  - content: String
+  - publishTime: DateTime
+  + update(): bool
+}
+
+class News {
+  - newsId: String
+  - title: String
+  - content: String
+  - publishTime: DateTime
+  + update(): bool
+}
+
+' ========== 课程套餐 ==========
+class Meal {
+  - mealId: String
+  - mealName: String
+  - mealImgUrl: String
+  - introduction: String
+  - creatTeacher: String
+  - totalCourse: String
+  - isPublic: Integer
+  + updateMealInfo(): bool
+  + recalcCourseCount()
+  + markDeleted(): bool
+}
+
+class MealCourse {
+  - id: String
+  - courseId: String
+  - createTime: DateTime
+  - sortOrder: Integer
+  + setSortOrder(): bool
+}
+
+' ========== 课程 ==========
+class Course {
+  - courseId: String
+  - courseName: String
+  - courseTeacher: String
+  - createTime: DateTime
+  - courseImg: String
+  - detail: String
+  - university: String
+  - isPublish: Integer
+  + updateCourseInfo(): bool
+  + setPublicStatus(): bool
+  + markDeleted(): bool
+}
+
+class PublicCourse {
+  - roundNum: Integer
+  - startDate: Date
+  - endDate: Date
+  - participantCount: Integer
+  + update(): bool
+}
+
+class PrivateCourse {
+  - termId: type
+  + update(): bool
+}
+
+' ========== 章节与资源 ==========
+class Chapter {
+  - chapterId: String
+  - chapterTitle: String
+  - parentId: String
+  - rank: Integer
+  - sortOrder: Integer
+  - childCount: Integer
+  - resourceCount: Integer
+  - videoCount: Integer
+  + updateTitle(newTitle: String): bool
+  + incChildCount(): bool
+  + decChildCount(): bool
+  + incResourceCounts(): bool
+  + decResourceCount(): bool
+  + setSort(): bool
+}
+
+class ChaperDetail {
+  - id: String
+  - detailName: String
+  - resourceUrl: String
+  - isVideo: Integer
+  - sortOrder: Integer
+  - isDelete: Integer
+  - isTask: Integer
+  - isFinished: Integer
+  + markDeleted(): bool
+  + setSortOrder(): bool
+}
+
+class Presentation
+class Video
+class Image
+
+' ========== 班级与学校 ==========
+class TClass {
+  - id: String
+  + field: type
+  - name: String
+  - createorId: String
+  - schoolId: String
+  - peopelNumber: Integer
+  - createTime: DateTime
+  - updateTime: DateTime
+  - isDeleted: Integer
+  + bindCourse(): bool
+  + updateClassName(): bool
+  + increaseStudentNum(): bool
+  + decreaseStudentNum(): bool
+  + markDeleted(): bool
+  + generateBindCode(): String
+}
+
+class School {
+  - id: String
+  - schoolName: String
+}
+
+' ========== 审核与任务 ==========
+class AuditRecord {
+  - auditId: String
+  - submitTime: DateTime
+  - auditResult: String
+  - auditComment: String
+  - auditTime: DateTime
+}
+
+class TaskRecord {
+  - taskId: String
+  - taskName: String
+  - isTask: String
+  - finishStatus: Integer
+  - finishTime: DateTime
+  + getRecord(): TaskRecord
+}
+
+' ========== 继承关系 (Extends) ==========
+Admin --|> User
+Teacher --|> User
+SocialUser --|> User
+Student --|> User
+PublicCourse --|> Course
+PrivateCourse --|> Course
+Presentation --|> ChaperDetail
+Video --|> ChaperDetail
+Image --|> ChaperDetail
+
+' ========== 关联关系 ==========
+Admin "1" --> "*" Announcement : add
+Admin "1" --> "*" News : add
+User "1" --> "*" Certificate : gets
+User "1" --> "*" TaskRecord : query
+Teacher "1" --> "*" Course : creates
+Teacher "1" --> "*" AuditRecord
+School "1" --> "*" Teacher : includes
+School "1" o-- "*" TClass
+Meal "1" o-- "*" MealCourse
+MealCourse "*" --> "1" PublicCourse : Label
+Course "1" *-- "*" Chapter
+Chapter "1" *-- "*" ChaperDetail
+PrivateCourse "1" --> "*" TClass : learn by
+TClass "1" --> "*" Student : includes
+ChaperDetail "1" --> "*" TaskRecord : includes
+
+@enduml

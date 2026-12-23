@@ -1,0 +1,227 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+' --- Enumerations ---
+enum UserType {
+  STUDENT
+  TEACHER
+  PUBLIC
+  ADMIN
+}
+
+enum ResourceType {
+  PRESENTATION
+  VIDEO
+  IMAGE
+}
+
+enum CourseType {
+  PUBLIC
+  PRIVATE
+}
+
+' --- Main Classes with Methods ---
+class User {
+  - id: Long
+  - name: String
+  - email: String
+  - password: String
+  - type: UserType
+  + register()
+  + login()
+  + viewProfile()
+  + updateProfile()
+}
+
+class Teacher {
+  - institution: String
+  - academicDiscipline: String
+  - isApproved: Boolean
+  + applyForApproval()
+  + createCourse(title: String, type: CourseType)
+  + createClass(course: Course, className: String)
+  + generateBindingCode()
+  + uploadResource(chapter: Chapter, resource: Resource)
+  + viewClassProgress(class: Class)
+  + approveStudent(student: Student)
+}
+
+class Student {
+  - isVerified: Boolean
+  + verifyRealName()
+  + joinClass(bindingCode: String)
+  + viewOwnProgress()
+  + completeTask(resource: Resource)
+  + enrollCourse(course: Course)
+}
+
+class Admin {
+  + approveTeacher(teacher: Teacher)
+  + updateBulletin(id: Long, content: String)
+  + publishNews(title: String, content: String)
+  + removeContent(contentId: Long)
+  + manageCoursePackage()
+}
+
+class Course {
+  - id: Long
+  - title: String
+  - description: String
+  - type: CourseType
+  - sessionCount: Integer
+  - currentSession: String
+  - participantCount: Integer
+  + addChapter(title: String)
+  + updateSessionInfo()
+  + incrementParticipants()
+  + setVisibility(isPublic: Boolean)
+}
+
+class Chapter {
+  - id: Long
+  - title: String
+  - order: Integer
+  + reorderResources()
+  + addResource(resource: Resource)
+  + removeResource(resourceId: Long)
+}
+
+class Resource {
+  - id: Long
+  - name: String
+  - type: ResourceType
+  - isTaskPoint: Boolean
+  - url: String
+  + markAsTaskPoint()
+  + uploadVideoSegment(segment: VideoSegment)
+  + updateContent(content: String)
+}
+
+class VideoSegment {
+  - id: Long
+  - segmentNumber: Integer
+  - url: String
+  + upload()
+  + reorder(position: Integer)
+}
+
+class CoursePackage {
+  - id: Long
+  - name: String
+  - description: String
+  + addCourse(course: Course)
+  + removeCourse(courseId: Long)
+  + generateCertificate(user: User)
+  + checkCompletion(user: User) : Boolean
+}
+
+class Certificate {
+  - id: Long
+  - issueDate: Date
+  + validate()
+  + revoke()
+  + generatePDF()
+}
+
+class Class {
+  - id: Long
+  - bindingCode: String
+  - school: String
+  + importStudentList(file: File)
+  + addStudent(student: Student)
+  + removeStudent(studentId: Long)
+  + regenerateBindingCode()
+}
+
+class Bulletin {
+  - id: Long
+  - title: String
+  - content: String
+  - publishDate: Date
+  + publish()
+  + archive()
+  + updateContent(content: String)
+}
+
+class News {
+  - id: Long
+  - title: String
+  - content: String
+  - publishDate: Date
+  + publish()
+  + archive()
+  + updateContent(content: String)
+}
+
+class TaskCompletion {
+  - id: Long
+  - isCompleted: Boolean
+  - completionDate: Date
+  + markComplete()
+  + resetCompletion()
+  + notifyTeacher()
+}
+
+' --- Redesigned Relationships ---
+User <|-- Teacher
+User <|-- Student
+User <|-- Admin
+
+Teacher "1" --> "*" Course : creates >
+Course "1" *-- "*" Chapter : contains >
+Chapter "1" *-- "*" Resource : has >
+Resource "1" *-- "*" VideoSegment : segmented into >
+
+Resource "1" --> "*" TaskCompletion : tracks >
+Student "1" --> "*" TaskCompletion : completes >
+
+CoursePackage "1" o-- "*" Course : aggregates >
+CoursePackage "1" --> "*" Certificate : issues >
+Certificate "1" --> "1" User : awarded to >
+
+Teacher "1" --> "*" Class : manages >
+Class "1" --> "*" Student : enrolls >
+Course "1" --> "*" Class : offered as >
+
+Admin "1" --> "*" Bulletin : publishes >
+Admin "1" --> "*" News : publishes >
+
+' --- New Relationships ---
+Class "1" --> "1" Course : for >
+Student "1" --> "*" Course : enrolled in >
+TaskCompletion "1" --> "1" Resource : for >
+TaskCompletion "1" --> "1" Student : by >
+
+' --- Notes ---
+note top of Course
+  PUBLIC courses track:
+  - sessionCount
+  - currentSession
+  - participantCount
+end note
+
+note bottom of Class
+  Binding process:
+  1. Teacher generates code
+  2. Students verify identity
+  3. Students enroll with code
+end note
+
+note right of Certificate
+  Awarded when user completes
+  all courses in a package
+end note
+
+note left of Resource
+  Designatable as task points
+  with completion tracking
+end note
+
+note right of TaskCompletion
+  Represents completion of
+  a single resource by a student
+end note
+@enduml

@@ -1,0 +1,12 @@
+Based on the following requirements, create the class diagram in the UML model diagram and output in PlantUML. The Soc Learning Platform is a website specifically designed for college students and members of the public interested in integrated circuit (IC) chip design. It brings together IC-related courses from various universities for users to study.
+
+System Requirements:
+We will design a system with the following requirements:
+1. Students, teachers, and members of the public can all register as platform users.
+2. Instructors must provide their institutional affiliation, academic discipline, and other identifying information. After approval through the backend, they can create their own courses, which may be either public or private. Public courses are open to all platform users, while private courses are accessible only to students in the teacher's own class. Public courses must track the number of course sessions, the current session period, and the number of participants.
+3. Each course consists of multiple chapters, and each chapter allows for the upload of multiple learning resources (presentations, videos, images). When adding resources, users can designate them as task points; if so, the platform will track users’ completion status. Video files are uploaded in segments.
+4. In addition to offering public courses, the platform has designed multiple course packages to support users’ career planning. Each course package may include multiple public courses, and a single public course may be part of multiple course packages. Users who complete all courses in a package will receive a platform-certified certificate.
+5. Under each course, teachers can select the corresponding school, add a class, and import the class's student list. The teacher provides a class binding code to students; after completing real-name verification, students can bind themselves to that class (each student belongs to only one class) and study the teacher’s current course.
+6. Teachers can view the completion status of course tasks for all students in a specific class under their course. Students can also view their own course task completion status.
+7. The platform also requires a bulletin board section and a news section; content for both sections will be updated and maintained daily by administrators.
+

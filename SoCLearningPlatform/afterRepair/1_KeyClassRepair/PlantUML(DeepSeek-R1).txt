@@ -1,0 +1,118 @@
+@startuml
+skinparam groupInheritance 2
+
+' 角色类
+class User {
+  + userID: String
+  + name: String
+  + email: String
+  + password: String
+  + registerDate: Date
+}
+
+class Student {
+  + studentID: String
+}
+
+class Teacher {
+  + institution: String
+  + discipline: String
+  + approved: Boolean
+}
+
+class Administrator {
+  + permissionLevel: int
+}
+
+User <|-- Student
+User <|-- Teacher
+User <|-- Administrator
+
+' 物理实体类
+class LearningResource {
+  + resourceID: String
+  + type: Enum<PPT,Video,Image>
+  + filePath: String
+  + segments: int
+  + isTaskPoint: Boolean
+}
+
+' 事件类
+class Enrollment {
+  + enrollmentID: String
+  + enrollTime: DateTime
+  + bindingCode: String
+  + verified: Boolean
+}
+
+class TaskCompletion {
+  + completionID: String
+  + status: Enum<Completed,Pending>
+  + completeTime: DateTime
+}
+
+' 相互作用类
+class Class {
+  + classID: String
+  + className: String
+  + bindingCode: String
+}
+
+class CoursePackage {
+  + packageID: String
+  + name: String
+  + description: String
+}
+
+' 概念类
+class Course {
+  + courseID: String
+  + title: String
+  + isPublic: Boolean
+  + sessionCount: int
+  + currentTerm: String
+  + participantCount: int
+}
+
+class Chapter {
+  + chapterID: String
+  + title: String
+  + order: int
+}
+
+class Certificate {
+  + certificateID: String
+  + issueDate: Date
+}
+
+class Bulletin {
+  + bulletinID: String
+  + title: String
+  + content: String
+  + publishTime: DateTime
+}
+
+class News {
+  + newsID: String
+  + title: String
+  + content: String
+  + publishTime: DateTime
+}
+
+' 关系连接
+Teacher "1" -- "*" Course : creates >
+Course "1" -- "*" Chapter : contains >
+Chapter "1" -- "*" LearningResource : has >
+LearningResource "1" -- "*" TaskCompletion : tracked by >
+CoursePackage "*" -- "*" Course : includes >
+Course "1" -- "*" Class : associated with >
+Teacher "1" -- "*" Class : manages >
+Class "1" -- "*" Student : contains >
+Student "1" -- "*" TaskCompletion : completes >
+Student "1" -- "*" Certificate : earns >
+CoursePackage "1" -- "*" Certificate : issues >
+Administrator "1" -- "*" Bulletin : publishes >
+Administrator "1" -- "*" News : publishes >
+Enrollment "1" -- "1" Student : registers >
+Enrollment "1" -- "1" Class : joins >
+@enduml

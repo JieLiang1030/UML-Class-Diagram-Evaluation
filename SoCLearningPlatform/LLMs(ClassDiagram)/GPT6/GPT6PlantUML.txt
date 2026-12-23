@@ -1,0 +1,190 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class User {
+  +userId: UUID
+  +name: String
+  +email: String
+  +passwordHash: String
+  +realNameVerified: Boolean
+  +registeredAt: DateTime
+}
+
+class Student
+class Instructor {
+  +institutionalAffiliation: String
+  +academicDiscipline: String
+  +identifyingInformation: String
+  +approvalStatus: ApprovalStatus
+}
+class PublicUser
+class Administrator
+
+User <|-- Student
+User <|-- Instructor
+User <|-- PublicUser
+User <|-- Administrator
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+class Course {
+  +courseId: UUID
+  +title: String
+  +description: String
+  +visibility: CourseVisibility
+  +sessionCount: Integer
+  +currentSessionPeriod: String
+  +participantCount: Integer
+  +createdAt: DateTime
+}
+
+enum CourseVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+Instructor "1" -- "0..*" Course : creates
+
+class Chapter {
+  +chapterId: UUID
+  +title: String
+  +sequenceNumber: Integer
+}
+
+Course "1" *-- "1..*" Chapter
+
+abstract class LearningResource {
+  +resourceId: UUID
+  +title: String
+  +uploadedAt: DateTime
+  +isTaskPoint: Boolean
+}
+
+class Presentation
+class Video
+class Image
+
+LearningResource <|-- Presentation
+LearningResource <|-- Video
+LearningResource <|-- Image
+Chapter "1" *-- "0..*" LearningResource
+
+class VideoSegment {
+  +segmentId: UUID
+  +sequenceNumber: Integer
+  +storageUrl: String
+  +durationSeconds: Integer
+}
+
+Video "1" *-- "1..*" VideoSegment
+
+class ResourceProgress {
+  +progressId: UUID
+  +completed: Boolean
+  +completedAt: DateTime
+}
+
+Student "1" -- "0..*" ResourceProgress
+LearningResource "1" -- "0..*" ResourceProgress
+
+class CourseEnrollment {
+  +enrollmentId: UUID
+  +enrolledAt: DateTime
+  +status: EnrollmentStatus
+  +completedAt: DateTime
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+}
+
+Student "1" -- "0..*" CourseEnrollment
+Course "1" -- "0..*" CourseEnrollment
+
+class CoursePackage {
+  +packageId: UUID
+  +name: String
+  +description: String
+}
+
+CoursePackage "0..*" -- "1..*" Course : includes
+
+class PackageCompletion {
+  +completionId: UUID
+  +completedAt: DateTime
+}
+
+Student "1" -- "0..*" PackageCompletion
+CoursePackage "1" -- "0..*" PackageCompletion
+
+class Certificate {
+  +certificateId: UUID
+  +issuedAt: DateTime
+  +certificateNumber: String
+}
+
+PackageCompletion "1" -- "0..1" Certificate : awards
+
+class School {
+  +schoolId: UUID
+  +name: String
+}
+
+class TeachingClass {
+  +classId: UUID
+  +name: String
+  +bindingCode: String
+  +createdAt: DateTime
+}
+
+Course "1" -- "0..*" TeachingClass : has classes
+Instructor "1" -- "0..*" TeachingClass : manages
+School "1" -- "0..*" TeachingClass : associated with
+TeachingClass "1" -- "0..*" Student : contains
+note on link
+Each student belongs to at most one
+TeachingClass at a time.
+end note
+
+class Bulletin {
+  +bulletinId: UUID
+  +title: String
+  +content: Text
+  +publishedAt: DateTime
+  +updatedAt: DateTime
+}
+
+class NewsArticle {
+  +articleId: UUID
+  +title: String
+  +content: Text
+  +publishedAt: DateTime
+  +updatedAt: DateTime
+}
+
+Administrator "1" -- "0..*" Bulletin : maintains
+Administrator "1" -- "0..*" NewsArticle : maintains
+
+note right of Course
+  Public courses are accessible to all platform users.
+  Private courses are accessible only to students in
+  the teacher's associated TeachingClass.
+  Participant count applies to public courses.
+end note
+
+note right of ResourceProgress
+  Completion tracking is required for resources
+  designated as task points.
+end note
+
+note right of PackageCompletion
+  A package is completed when the student has
+  completed every course in that package.
+end note
+@enduml

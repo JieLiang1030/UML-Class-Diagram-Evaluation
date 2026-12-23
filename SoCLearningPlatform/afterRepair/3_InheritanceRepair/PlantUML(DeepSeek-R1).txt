@@ -1,0 +1,181 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+hide circle
+hide empty members
+
+' --- Enumerations (Simplified) ---
+enum ResourceFormat {
+  VIDEO
+  IMAGE
+  PDF
+}
+
+' --- Core Inheritance Hierarchy ---
+class User {
+  - id: Long
+  - name: String
+  - email: String
+  - password: String
+  + register()
+  + login()
+  + viewProfile()
+  + updateProfile()
+}
+
+class Role {
+  <<abstract>>
+}
+
+User "1" *-- "*" Role : has >
+
+class TeacherRole extends Role {
+  - institution: String
+  - academicDiscipline: String
+  - isApproved: Boolean
+  + applyForApproval()
+  + createClass(course: Course, className: String)
+  + generateBindingCode()
+  + viewClassProgress(class: Class)
+}
+
+class StudentRole extends Role {
+  - isVerified: Boolean
+  + verifyRealName()
+  + joinClass(bindingCode: String)
+  + viewOwnProgress()
+  + completeTask(resource: Resource)
+}
+
+class AdminRole extends Role {
+  + approveTeacher(teacher: TeacherRole)
+  + removeContent(contentId: Long)
+  + manageCoursePackage()
+}
+
+' --- Resource Inheritance ---
+abstract class Resource {
+  - id: Long
+  - name: String
+  - isTaskPoint: Boolean
+  + markAsTaskPoint()
+}
+
+class VideoResource extends Resource {
+  - format: ResourceFormat = VIDEO
+  + uploadVideoSegment(segment: VideoSegment)
+}
+
+class DocumentResource extends Resource {
+  - format: ResourceFormat
+}
+
+' --- Course Inheritance ---
+abstract class Course {
+  - id: Long
+  - title: String
+  - description: String
+  + addChapter(title: String)
+}
+
+class PublicCourse extends Course {
+  - sessionCount: Integer
+  - currentSession: String
+  - participantCount: Integer
+  + updateSessionInfo()
+  + incrementParticipants()
+}
+
+class PrivateCourse extends Course {
+  - accessCode: String
+}
+
+' --- Content Inheritance ---
+abstract class PublishableContent {
+  - id: Long
+  - title: String
+  - content: String
+  - publishDate: Date
+  + publish()
+  + archive()
+  + updateContent(content: String)
+}
+
+class Bulletin extends PublishableContent
+class News extends PublishableContent
+
+' --- Other Classes ---
+class Chapter {
+  - id: Long
+  - title: String
+  - order: Integer
+  + reorderResources()
+}
+
+class VideoSegment {
+  - id: Long
+  - segmentNumber: Integer
+  - url: String
+}
+
+class CoursePackage {
+  - id: Long
+  - name: String
+  - description: String
+  + addCourse(course: Course)
+  + removeCourse(courseId: Long)
+}
+
+class Certificate {
+  - id: Long
+  - issueDate: Date
+  + validate()
+  + generatePDF()
+}
+
+class Class {
+  - id: Long
+  - bindingCode: String
+  - school: String
+  + importStudentList(file: File)
+  + regenerateBindingCode()
+}
+
+class TaskCompletion {
+  - id: Long
+  - completionDate: Date
+  + markComplete()
+}
+
+' --- Corrected Relationships ---
+TeacherRole "1" --> "*" Course : creates >
+Course "1" --> "*" Chapter : contains >
+Chapter "1" --> "*" Resource : has >
+VideoResource "1" --> "*" VideoSegment : segmented into >
+
+StudentRole "1" --> "*" TaskCompletion : has >
+TaskCompletion "1" --> "1" Resource : for >
+
+CoursePackage "1" --> "*" Course : aggregates >
+CoursePackage --> Certificate : issues >
+Certificate --> User : awarded to >
+
+TeacherRole "1" --> "*" Class : manages >
+Class "1" --> "*" StudentRole : contains >
+Course "1" --> "*" Class : associated with >
+
+AdminRole --> "*" PublishableContent : manages >
+
+' --- Notes ---
+note top of PublicCourse
+  Tracks:
+  - sessionCount
+  - currentSession
+  - participantCount
+end note
+
+note right of Certificate
+  Awarded when user completes
+  all courses in a package
+end note
+@enduml

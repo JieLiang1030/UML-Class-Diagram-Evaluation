@@ -1,0 +1,169 @@
+@startuml
+title SoC Learning Platform — Class Diagram
+
+skinparam classAttributeIconSize 0
+hide empty methods
+
+abstract class PlatformUser {
+  +userId: UUID
+  +name: String
+  +email: String
+}
+class Student {
+  +realNameVerified: Boolean
+}
+class Instructor {
+  +institutionalAffiliation: String
+  +academicDiscipline: String
+  +identifyingInformation: String
+  +approvalStatus: ApprovalStatus
+}
+class PublicMember
+class Administrator
+
+PlatformUser <|-- Student
+PlatformUser <|-- Instructor
+PlatformUser <|-- PublicMember
+PlatformUser <|-- Administrator
+
+enum ApprovalStatus {
+  Pending
+  Approved
+  Rejected
+}
+
+abstract class Course {
+  +courseId: UUID
+  +title: String
+  +description: String
+}
+class PublicCourse {
+  +sessionCount: Integer
+  +currentSessionPeriod: String
+  +/participantCount: Integer
+}
+class PrivateCourse
+
+Course <|-- PublicCourse
+Course <|-- PrivateCourse
+Instructor "1" -- "0..*" Course : creates >
+Administrator "0..1" -- "0..*" Instructor : reviews >
+
+class Chapter {
+  +chapterId: UUID
+  +title: String
+  +sequenceNumber: Integer
+}
+abstract class LearningResource {
+  +resourceId: UUID
+  +title: String
+  +isTaskPoint: Boolean
+}
+class Presentation
+class ImageResource
+class Video
+class VideoSegment {
+  +segmentNumber: Integer
+  +fileUrl: String
+}
+
+Course "1" *-- "1..*" Chapter
+Chapter "1" *-- "0..*" LearningResource
+LearningResource <|-- Presentation
+LearningResource <|-- ImageResource
+LearningResource <|-- Video
+Video "1" *-- "1..*" VideoSegment
+
+class CourseEnrollment {
+  +enrolledAt: DateTime
+  +completedAt: DateTime
+}
+class TaskCompletion {
+  +completedAt: DateTime
+  +status: CompletionStatus
+}
+enum CompletionStatus {
+  NotStarted
+  InProgress
+  Completed
+}
+
+PlatformUser "1" -- "0..*" CourseEnrollment
+Course "1" -- "0..*" CourseEnrollment
+PlatformUser "1" -- "0..*" TaskCompletion
+LearningResource "1" -- "0..*" TaskCompletion
+
+class CoursePackage {
+  +packageId: UUID
+  +name: String
+}
+class Certificate {
+  +certificateId: UUID
+  +issuedAt: DateTime
+}
+
+CoursePackage "0..*" -- "1..*" PublicCourse : includes >
+PlatformUser "1" -- "0..*" Certificate : receives >
+CoursePackage "1" -- "0..*" Certificate : certifies >
+
+class School {
+  +schoolId: UUID
+  +name: String
+}
+class CourseClass {
+  +classId: UUID
+  +name: String
+  +bindingCode: String
+}
+class ClassRosterEntry {
+  +studentIdentifier: String
+  +studentName: String
+  +importedAt: DateTime
+}
+
+Course "1" -- "0..*" CourseClass : has >
+School "1" o-- "*" CourseClass
+CourseClass "0..1" -- "0..*" Student : bound students >
+CourseClass "1" *-- "0..*" ClassRosterEntry : imported roster >
+
+class BulletinPost {
+  +postId: UUID
+  +title: String
+  +content: Text
+  +publishedAt: DateTime
+}
+class NewsArticle {
+  +articleId: UUID
+  +title: String
+  +content: Text
+  +publishedAt: DateTime
+}
+Administrator "1" -- "0..*" BulletinPost : maintains >
+Administrator "1" -- "0..*" NewsArticle : maintains >
+
+note right of Instructor
+  Only approved instructors may create courses.
+end note
+
+note right of CourseClass
+  A student may bind to at most one class.
+  Binding requires real-name verification
+  and a valid binding code.
+end note
+
+note right of PrivateCourse
+  Access is restricted to students bound
+  to this course's instructor-owned class.
+end note
+
+note right of TaskCompletion
+  Records exist only for resources
+  marked as task points.
+end note
+
+note right of Certificate
+  Issued only after the user completes
+  every public course in the package.
+end note
+
+@enduml
